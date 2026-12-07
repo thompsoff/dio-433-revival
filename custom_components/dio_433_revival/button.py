@@ -21,9 +21,9 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entry,
         async_add_entities,
         set(DEVICE_TYPES) - RECEIVE_ONLY_TYPES - {TYPE_GROUP},
-        lambda hub, subentry: [
-            PairingButton(hub, subentry, "pair", True),
-            PairingButton(hub, subentry, "unpair", False),
+        lambda hub, device: [
+            PairingButton(hub, device, "pair", True),
+            PairingButton(hub, device, "unpair", False),
         ],
     )
 
@@ -37,8 +37,8 @@ class PairingButton(SelfLearningEntity, ButtonEntity):
 
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, hub, subentry, key: str, on: bool) -> None:
-        super().__init__(hub, subentry, f"_{key}")
+    def __init__(self, hub, device, key: str, on: bool) -> None:
+        super().__init__(hub, device, f"_{key}")
         self._attr_translation_key = key
         self._on = on
         self._attr_entity_registry_enabled_default = self.data.get(CONF_VIRTUAL, False)

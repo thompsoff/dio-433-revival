@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
@@ -19,9 +19,9 @@ from .const import (
     CONF_UNIT,
     DEFAULT_REPEATS,
     DOMAIN,
-    SUBENTRY_DEVICE,
 )
 from .hub import RadioHub
+from .model import DeviceConfig, iter_devices
 from .protocol import Frame, mask
 
 
@@ -30,15 +30,17 @@ def async_add_devices(
     entry: ConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
     types: set[str],
-    factory: Callable[[RadioHub, ConfigSubentry], list[Entity]],
+    factory: Callable[[RadioHub, DeviceConfig], list[Entity]],
 ) -> None:
-    """Create the entities of every device sub-entry whose type is in `types`."""
-    for subentry in entry.subentries.values():
-        if subentry.subentry_type == SUBENTRY_DEVICE and subentry.data[CONF_TYPE] in types:
-            async_add_entities(
-                factory(entry.runtime_data, subentry),
-                config_subentry_id=subentry.subentry_id,
+    """Create the entities of every device whose type is in `types`, remote by remote."""
+    by_remote: dict[str, list[Entity]] = {}
+    for device in iter_devices(entry):
+        if device.data[CONF_TYPE] in types:
+            by_remote.setdefault(device.subentry_id, []).extend(
+                factory(entry.runtime_data, device)
             )
+    for subentry_id, entities in by_remote.items():
+        async_add_entities(entities, config_subentry_id=subentry_id)
 
 
 class SelfLearningEntity(Entity):
@@ -48,15 +50,15 @@ class SelfLearningEntity(Entity):
     _attr_should_poll = False
     receive_only = False
 
-    def __init__(self, hub: RadioHub, subentry: ConfigSubentry, key: str = "") -> None:
+    def __init__(self, hub: RadioHub, device: DeviceConfig, key: str = "") -> None:
         self.hub = hub
-        self.data = subentry.data
-        self.remote_id: int = subentry.data[CONF_REMOTE_ID]
-        self.unit: int = subentry.data[CONF_UNIT]
-        self._attr_unique_id = f"{subentry.subentry_id}{key}"
+        self.data = device.data
+        self.remote_id: int = device.data[CONF_REMOTE_ID]
+        self.unit: int = device.data[CONF_UNIT]
+        self._attr_unique_id = f"{device.device_id}{key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, subentry.subentry_id)},
-            name=subentry.title,
+            identifiers={(DOMAIN, device.device_id)},
+            name=device.name,
             manufacturer="DiO 433 Revival",
             model=f"{mask(self.remote_id)} / {self.unit + 1}",
         )

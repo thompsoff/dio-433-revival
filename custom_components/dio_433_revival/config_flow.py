@@ -1,9 +1,8 @@
-"""Configuration screens: radios, devices (learned, virtual or typed) and virtual remotes."""
+"""Configuration screens: radios, then remotes and the devices they control."""
 
 from __future__ import annotations
 
 import asyncio
-from types import MappingProxyType
 from typing import Any
 
 import voluptuous as vol
@@ -25,12 +24,15 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import selector
+from homeassistant.util.ulid import ulid_now
 
 from .const import (
     CONF_AUTO_OFF,
+    CONF_DEVICES,
     CONF_INVERT,
     CONF_MODE_OFF,
     CONF_MODE_ON,
+    CONF_NAME,
     CONF_RECEIVERS,
     CONF_REMOTE_ID,
     CONF_REPEATS,
@@ -51,7 +53,6 @@ from .const import (
     PAIRING_REPEATS,
     RECEIVE_ONLY_TYPES,
     SENSOR_CLASSES,
-    SUBENTRY_DEVICE,
     SUBENTRY_REMOTE,
     TYPE_COVER,
     TYPE_GROUP,
@@ -59,9 +60,16 @@ from .const import (
     TYPE_SENSOR,
     TYPE_SWITCH,
 )
+from .model import (
+    default_device_name,
+    default_remote_name,
+    devices_at,
+    remote_subentries,
+    remotes_with_code,
+)
 from .protocol import Frame, generate_remote_id, mask, parse_remote_id
 
-NEW_REMOTE = "new"
+NEW = "new"
 
 
 def _radios(hass: HomeAssistant, getter) -> list[str]:
@@ -78,6 +86,11 @@ def _select(options: list, translation_key: str | None = None, **kwargs) -> sele
     return selector.SelectSelector(config)
 
 
+def _remote_label(subentry: ConfigSubentry) -> str:
+    code = mask(subentry.data[CONF_REMOTE_ID])
+    return subentry.title if code in subentry.title else f"{subentry.title} ({code})"
+
+
 def _number(minimum: int, maximum: int, unit: str | None = None) -> vol.All:
     config = selector.NumberSelectorConfig(
         min=minimum, max=maximum, step=1, mode=selector.NumberSelectorMode.BOX
@@ -90,14 +103,14 @@ def _number(minimum: int, maximum: int, unit: str | None = None) -> vol.All:
 class SelfLearningConfigFlow(ConfigFlow, domain=DOMAIN):
     """Choose which radios to use."""
 
-    VERSION = 1
+    VERSION = 2
 
     @classmethod
     @callback
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        return {SUBENTRY_DEVICE: DeviceFlow, SUBENTRY_REMOTE: VirtualRemoteFlow}
+        return {SUBENTRY_REMOTE: RemoteFlow}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._async_radios("user", user_input)
@@ -150,13 +163,19 @@ class SelfLearningConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-class DeviceFlow(ConfigSubentryFlow):
-    """Add or change one device."""
+class RemoteFlow(ConfigSubentryFlow):
+    """Add a device to a new or existing remote, or manage one remote.
+
+    "Add a device" (integration page) finds the code, then lets the user pick the
+    remote: one already using that code, another one, or a new one. The cog of a
+    remote card adds, changes or removes its devices, or renames it.
+    """
 
     def __init__(self) -> None:
-        self._data: dict[str, Any] = {}
-        self._title = ""
-        self._new_remote = False
+        self._device: dict[str, Any] = {}
+        self._device_id: str | None = None  # set when changing an existing device
+        self._target = NEW  # sub-entry id of the remote receiving the device
+        self._remote_name = ""  # name of the remote to create
         self._counts: dict[Frame, int] = {}
         self._task: asyncio.Task | None = None
 
@@ -165,49 +184,193 @@ class DeviceFlow(ConfigSubentryFlow):
         return self._get_entry().runtime_data
 
     @property
-    def _receive_only(self) -> bool:
-        return self._data[CONF_TYPE] in RECEIVE_ONLY_TYPES
+    def _loaded(self) -> bool:
+        return hasattr(self._get_entry(), "runtime_data")
 
-    # --- Start ---------------------------------------------------------------
+    @property
+    def _receive_only(self) -> bool:
+        return self._device[CONF_TYPE] in RECEIVE_ONLY_TYPES
+
+    def _remotes(self) -> dict[str, ConfigSubentry]:
+        return remote_subentries(self._get_entry())
+
+    def _target_name(self) -> str:
+        if self._target == NEW:
+            return self._remote_name
+        return self._remotes()[self._target].title
+
+    def _target_devices(self) -> dict[str, Any]:
+        if self._target == NEW:
+            return {}
+        return dict(self._remotes()[self._target].data.get(CONF_DEVICES, {}))
+
+    def _type_and_method(self, methods: list[str], translation_key: str) -> vol.Schema:
+        return vol.Schema(
+            {
+                vol.Required(CONF_TYPE, default=TYPE_SWITCH): _select(
+                    DEVICE_TYPES, "device_type"
+                ),
+                vol.Required("method", default="learn"): _select(
+                    methods, translation_key, mode=selector.SelectSelectorMode.LIST
+                ),
+            }
+        )
+
+    # --- Add a device, from the integration page ----------------------------------
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        if not hasattr(self._get_entry(), "runtime_data"):
+        if not self._loaded:
             return self.async_abort(reason="not_loaded")
         if user_input is not None:
-            self._data[CONF_TYPE] = user_input[CONF_TYPE]
+            self._device[CONF_TYPE] = user_input[CONF_TYPE]
             method = user_input["method"]
-            if method == "virtual" and self._receive_only:
-                method = "learn"
-            if method == "learn":
+            if method == "learn" or (method == "virtual" and self._receive_only):
                 return await self.async_step_listen()
             return await getattr(self, f"async_step_{method}")()
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_TYPE, default=TYPE_SWITCH): _select(
-                        DEVICE_TYPES, "device_type"
-                    ),
-                    vol.Required("method", default="learn"): _select(
-                        ["learn", "virtual", "manual"],
-                        "method",
-                        mode=selector.SelectSelectorMode.LIST,
-                    ),
-                }
-            ),
+            data_schema=self._type_and_method(["learn", "virtual", "manual"], "method"),
         )
+
+    # --- Manage a remote, from the cog of its card -----------------------------------
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
+        if not self._loaded:
+            return self.async_abort(reason="not_loaded")
         subentry = self._get_reconfigure_subentry()
-        self._data = dict(subentry.data)
-        self._title = subentry.title
-        return self.async_show_menu(step_id="reconfigure", menu_options=["details", "listen"])
+        self._target = subentry.subentry_id
+        options = ["add"]
+        if subentry.data.get(CONF_DEVICES):
+            options += ["edit", "remove"]
+        options.append("rename")
+        return self.async_show_menu(
+            step_id="reconfigure",
+            menu_options=options,
+            description_placeholders={"remote": subentry.title},
+        )
 
-    # --- Learning ------------------------------------------------------------
+    async def async_step_add(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        if user_input is not None:
+            self._device = {CONF_TYPE: user_input[CONF_TYPE]}
+            method = user_input["method"]
+            if method == "learn":
+                return await self.async_step_listen()
+            return await getattr(self, f"async_step_{method}")()
+        return self.async_show_form(
+            step_id="add",
+            data_schema=self._type_and_method(["learn", "button", "manual"], "method_add"),
+            description_placeholders={"remote": self._target_name()},
+        )
+
+    async def async_step_button(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        remote = self._get_reconfigure_subentry()
+        if user_input is not None:
+            self._set_address(
+                remote.data[CONF_REMOTE_ID],
+                int(user_input["button"]) - 1,
+                virtual=remote.data.get(CONF_VIRTUAL, False),
+            )
+            return await self.async_step_details()
+        return self.async_show_form(
+            step_id="button",
+            data_schema=vol.Schema({vol.Required("button", default=1): _number(1, 16)}),
+            description_placeholders={
+                "remote": remote.title,
+                "code": mask(remote.data[CONF_REMOTE_ID]),
+            },
+        )
+
+    def _device_options(self) -> list[selector.SelectOptionDict]:
+        return [
+            selector.SelectOptionDict(
+                value=device_id,
+                label=f"{device[CONF_NAME]} ({mask(device[CONF_REMOTE_ID])} · {device[CONF_UNIT] + 1})",
+            )
+            for device_id, device in self._target_devices().items()
+        ]
+
+    async def async_step_edit(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        if user_input is not None:
+            self._device_id = user_input["device"]
+            self._device = dict(self._target_devices()[self._device_id])
+            return await self.async_step_edit_menu()
+        options = self._device_options()
+        return self.async_show_form(
+            step_id="edit",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("device", default=options[0]["value"]): _select(
+                        options, mode=selector.SelectSelectorMode.LIST
+                    )
+                }
+            ),
+        )
+
+    async def async_step_edit_menu(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        return self.async_show_menu(
+            step_id="edit_menu",
+            menu_options=["details", "listen"],
+            description_placeholders={"name": self._device[CONF_NAME]},
+        )
+
+    async def async_step_remove(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        remote = self._get_reconfigure_subentry()
+        if user_input is not None:
+            devices = self._target_devices()
+            for device_id in user_input["devices"]:
+                devices.pop(device_id, None)
+            return self.async_update_and_abort(
+                self._get_entry(), remote, data={**remote.data, CONF_DEVICES: devices}
+            )
+        return self.async_show_form(
+            step_id="remove",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("devices", default=[]): _select(
+                        self._device_options(),
+                        multiple=True,
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
+                }
+            ),
+        )
+
+    async def async_step_rename(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        remote = self._get_reconfigure_subentry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if name := user_input[CONF_NAME].strip():
+                return self.async_update_and_abort(self._get_entry(), remote, title=name)
+            errors[CONF_NAME] = "required"
+        return self.async_show_form(
+            step_id="rename",
+            errors=errors,
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_NAME, description={"suggested_value": remote.title}
+                    ): selector.TextSelector()
+                }
+            ),
+        )
+
+    # --- Learning ------------------------------------------------------------------
 
     async def _async_listen(self) -> None:
         """Collect frames until a signal is confirmed or time runs out."""
@@ -242,6 +405,8 @@ class DeviceFlow(ConfigSubentryFlow):
     ) -> SubentryFlowResult:
         if self._task is None:
             self._counts = {}
+            if self.source != SOURCE_RECONFIGURE:
+                self._target = NEW  # the code may change: ask for its remote again
             self._task = self.hass.async_create_task(self._async_listen(), eager_start=False)
         if not self._task.done():
             return self.async_show_progress(
@@ -253,7 +418,7 @@ class DeviceFlow(ConfigSubentryFlow):
     def _candidates(self) -> dict[tuple[int, int], int]:
         """Addresses heard at least twice, most frequent first."""
         found: dict[tuple[int, int], int] = {}
-        group = self._data[CONF_TYPE] == TYPE_GROUP
+        group = self._device[CONF_TYPE] == TYPE_GROUP
         for frame, count in self._counts.items():
             if count < 2 or (group and not frame.group):
                 continue
@@ -271,13 +436,18 @@ class DeviceFlow(ConfigSubentryFlow):
         if len(candidates) > 1:
             return await self.async_step_pick()
         self._set_address(*next(iter(candidates)))
-        return await self.async_step_details()
+        return await self._async_after_address()
 
     def _set_address(self, remote_id: int, unit: int, virtual: bool = False) -> None:
-        self._data[CONF_REMOTE_ID] = remote_id
-        self._data[CONF_UNIT] = unit
-        self._data[CONF_VIRTUAL] = virtual
-        self._new_remote = False
+        self._device[CONF_REMOTE_ID] = remote_id
+        self._device[CONF_UNIT] = unit
+        self._device[CONF_VIRTUAL] = virtual
+
+    async def _async_after_address(self) -> SubentryFlowResult:
+        """Ask which remote receives the device, unless it is already known."""
+        if self.source == SOURCE_RECONFIGURE or self._target != NEW:
+            return await self.async_step_details()
+        return await self.async_step_destination()
 
     async def async_step_pick(
         self, user_input: dict[str, Any] | None = None
@@ -285,7 +455,7 @@ class DeviceFlow(ConfigSubentryFlow):
         if user_input is not None:
             remote_id, unit = user_input["signal"].split(":")
             self._set_address(int(remote_id), int(unit))
-            return await self.async_step_details()
+            return await self._async_after_address()
         options = [
             selector.SelectOptionDict(
                 value=f"{remote_id}:{unit}",
@@ -304,38 +474,36 @@ class DeviceFlow(ConfigSubentryFlow):
             ),
         )
 
-    # --- Virtual remote and manual entry --------------------------------------
-
-    def _virtual_remotes(self) -> dict[str, tuple[str, int]]:
-        return {
-            subentry_id: (subentry.title, subentry.data[CONF_REMOTE_ID])
-            for subentry_id, subentry in self._get_entry().subentries.items()
-            if subentry.subentry_type == SUBENTRY_REMOTE
-        }
+    # --- Virtual remote and manual entry ----------------------------------------------
 
     async def async_step_virtual(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        remotes = self._virtual_remotes()
-        errors: dict[str, str] = {}
+        remotes = {
+            subentry_id: subentry
+            for subentry_id, subentry in self._remotes().items()
+            if subentry.data.get(CONF_VIRTUAL)
+        }
         if user_input is not None:
             unit = int(user_input["button"]) - 1
-            new = user_input["remote"] == NEW_REMOTE
-            if new:
-                remote_id = generate_remote_id(self._hub.known_remote_ids())
-            else:
-                remote_id = remotes[user_input["remote"]][1]
-            self._set_address(remote_id, unit, virtual=True)
-            self._new_remote = new
+            if (choice := user_input["remote"]) == NEW:
+                self._set_address(
+                    generate_remote_id(self._hub.known_remote_ids()), unit, virtual=True
+                )
+                return await self.async_step_destination()
+            self._target = choice
+            self._set_address(remotes[choice].data[CONF_REMOTE_ID], unit, virtual=True)
             return await self.async_step_details()
-        options = [selector.SelectOptionDict(value=NEW_REMOTE, label="＋")]
+        options = [selector.SelectOptionDict(value=NEW, label=NEW)]
         options += [
-            selector.SelectOptionDict(value=key, label=f"{name} ({mask(remote_id)})")
-            for key, (name, remote_id) in remotes.items()
+            selector.SelectOptionDict(
+                value=subentry_id,
+                label=_remote_label(subentry),
+            )
+            for subentry_id, subentry in remotes.items()
         ]
         return self.async_show_form(
             step_id="virtual",
-            errors=errors,
             data_schema=vol.Schema(
                 {
                     vol.Required("remote", default=options[-1]["value"]): _select(
@@ -357,61 +525,107 @@ class DeviceFlow(ConfigSubentryFlow):
                 errors[CONF_REMOTE_ID] = "invalid_remote_id"
             else:
                 self._set_address(remote_id, int(user_input["button"]) - 1)
-                return await self.async_step_details()
+                return await self._async_after_address()
+        suggested = (
+            hex(self._get_reconfigure_subentry().data[CONF_REMOTE_ID])
+            if self.source == SOURCE_RECONFIGURE
+            else None
+        )
         return self.async_show_form(
             step_id="manual",
             errors=errors,
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_REMOTE_ID): selector.TextSelector(),
+                    vol.Required(
+                        CONF_REMOTE_ID, description={"suggested_value": suggested}
+                    ): selector.TextSelector(),
                     vol.Required("button", default=1): _number(1, 16),
                 }
             ),
         )
 
-    # --- Details, test, save ---------------------------------------------------
+    # --- Which remote receives the device ------------------------------------------------
 
-    def _used_by(self) -> str:
-        current = (
-            self._get_reconfigure_subentry().subentry_id
-            if self.source == SOURCE_RECONFIGURE
-            else None
+    async def async_step_destination(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        remote_id = self._device[CONF_REMOTE_ID]
+        remotes = self._remotes()
+        detected = remotes_with_code(self._get_entry(), remote_id)
+        # A fresh virtual code belongs to no existing remote
+        fresh_virtual = self._device[CONF_VIRTUAL] and not detected
+        choices = [] if fresh_virtual else detected + [r for r in remotes if r not in detected]
+        if user_input is not None:
+            self._target = user_input.get("remote", NEW)
+            if self._target == NEW:
+                self._remote_name = user_input.get(CONF_NAME, "").strip() or (
+                    default_remote_name(self.hass.config.language, remote_id)
+                )
+            return await self.async_step_details()
+        schema: dict[Any, Any] = {}
+        if choices:
+            options = [
+                selector.SelectOptionDict(
+                    value=subentry_id,
+                    label=_remote_label(remotes[subentry_id]),
+                )
+                for subentry_id in choices
+            ]
+            options.append(selector.SelectOptionDict(value=NEW, label=NEW))
+            schema[vol.Required("remote", default=(detected or [NEW])[0])] = _select(
+                options, "remote_target", mode=selector.SelectSelectorMode.LIST
+            )
+        schema[vol.Optional(CONF_NAME)] = selector.TextSelector()
+        return self.async_show_form(
+            step_id="destination",
+            data_schema=vol.Schema(schema),
+            description_placeholders={
+                "code": mask(remote_id),
+                "button": str(self._device[CONF_UNIT] + 1),
+                "detected": ", ".join(remotes[r].title for r in detected) or "—",
+                "default": default_remote_name(self.hass.config.language, remote_id),
+            },
         )
-        names = [
-            subentry.title
-            for subentry_id, subentry in self._get_entry().subentries.items()
-            if subentry_id != current
-            and subentry.subentry_type == SUBENTRY_DEVICE
-            and subentry.data[CONF_REMOTE_ID] == self._data[CONF_REMOTE_ID]
-            and subentry.data[CONF_UNIT] == self._data[CONF_UNIT]
-        ]
-        return ", ".join(names) or "—"
+
+    # --- Details, test, save ----------------------------------------------------------
 
     async def async_step_details(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        kind = self._data[CONF_TYPE]
+        data = self._device
+        kind = data[CONF_TYPE]
         errors: dict[str, str] = {}
         if user_input is not None:
             user_input = dict(user_input)
-            self._title = user_input.pop("name").strip()
-            self._data.pop(CONF_TRANSMITTER, None)
-            self._data.update(user_input)
-            if not self._title:
-                errors["name"] = "required"
-            elif kind == TYPE_HEATER and user_input[CONF_MODE_ON] == user_input[CONF_MODE_OFF]:
+            name = user_input.pop(CONF_NAME, "").strip()
+            if kind == TYPE_HEATER and user_input[CONF_MODE_ON] == user_input[CONF_MODE_OFF]:
                 errors[CONF_MODE_OFF] = "same_mode"
-            elif self.source == SOURCE_RECONFIGURE or self._receive_only:
-                return self._save()
-            elif self._data.get(CONF_VIRTUAL):
-                return await self.async_step_pair()
             else:
+                if not name:
+                    taken = {
+                        device[CONF_NAME]
+                        for device_id, device in self._target_devices().items()
+                        if device_id != self._device_id
+                    }
+                    name = default_device_name(
+                        self.hass.config.language,
+                        self._target_name(),
+                        kind,
+                        data[CONF_UNIT],
+                        taken,
+                    )
+                data.pop(CONF_TRANSMITTER, None)
+                data.update(user_input)
+                data[CONF_NAME] = name
+                if self._device_id is not None or self._receive_only:
+                    return self._save()
+                if data.get(CONF_VIRTUAL):
+                    return await self.async_step_pair()
                 return await self.async_step_test()
 
-        data = self._data
         schema: dict[Any, Any] = {
-            vol.Required(
-                "name", description={"suggested_value": self._title}
+            vol.Optional(
+                CONF_NAME, description={"suggested_value": data.get(CONF_NAME)}
             ): selector.TextSelector()
         }
 
@@ -445,20 +659,29 @@ class DeviceFlow(ConfigSubentryFlow):
             errors=errors,
             data_schema=vol.Schema(schema),
             description_placeholders={
-                "remote": mask(data[CONF_REMOTE_ID]),
+                "remote": self._target_name(),
+                "code": mask(data[CONF_REMOTE_ID]),
                 "button": str(data[CONF_UNIT] + 1),
-                "used_by": self._used_by(),
+                "used_by": ", ".join(
+                    devices_at(
+                        self._get_entry(),
+                        data[CONF_REMOTE_ID],
+                        data[CONF_UNIT],
+                        exclude=self._device_id,
+                    )
+                )
+                or "—",
             },
         )
 
     async def _async_send(self, on: bool, repeats: int | None = None) -> None:
         await self._hub.async_send(
-            self._data[CONF_REMOTE_ID],
-            self._data[CONF_UNIT],
+            self._device[CONF_REMOTE_ID],
+            self._device[CONF_UNIT],
             on=on,
-            group=self._data[CONF_TYPE] == TYPE_GROUP,
-            repeats=repeats or self._data[CONF_REPEATS],
-            transmitter=self._data.get(CONF_TRANSMITTER),
+            group=self._device[CONF_TYPE] == TYPE_GROUP,
+            repeats=repeats or self._device[CONF_REPEATS],
+            transmitter=self._device.get(CONF_TRANSMITTER),
         )
 
     async def async_step_pair(
@@ -476,11 +699,11 @@ class DeviceFlow(ConfigSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         options = ["test_on", "test_off", "save"]
-        options.append("pair" if self._data.get(CONF_VIRTUAL) else "listen")
+        options.append("pair" if self._device.get(CONF_VIRTUAL) else "listen")
         return self.async_show_menu(
             step_id="test",
             menu_options=options,
-            description_placeholders={"name": self._title},
+            description_placeholders={"name": self._device[CONF_NAME]},
         )
 
     async def async_step_test_on(
@@ -501,55 +724,24 @@ class DeviceFlow(ConfigSubentryFlow):
         return self._save()
 
     def _save(self) -> SubentryFlowResult:
+        device = dict(self._device)
+        if self._target == NEW:
+            return self.async_create_entry(
+                title=self._remote_name,
+                data={
+                    CONF_REMOTE_ID: device[CONF_REMOTE_ID],
+                    CONF_VIRTUAL: device[CONF_VIRTUAL],
+                    CONF_DEVICES: {ulid_now(): device},
+                },
+            )
+        entry = self._get_entry()
+        remote = self._remotes()[self._target]
+        devices = self._target_devices()
+        devices[self._device_id or ulid_now()] = device
+        data = {**remote.data, CONF_DEVICES: devices}
         if self.source == SOURCE_RECONFIGURE:
-            return self.async_update_and_abort(
-                self._get_entry(),
-                self._get_reconfigure_subentry(),
-                title=self._title,
-                data=self._data,
-            )
-        if self._new_remote:
-            # Keep the remote, named after its first device, so others can use it
-            self.hass.config_entries.async_add_subentry(
-                self._get_entry(),
-                ConfigSubentry(
-                    data=MappingProxyType({CONF_REMOTE_ID: self._data[CONF_REMOTE_ID]}),
-                    subentry_type=SUBENTRY_REMOTE,
-                    title=self._title,
-                    unique_id=None,
-                ),
-            )
-        return self.async_create_entry(title=self._title, data=self._data)
-
-
-class VirtualRemoteFlow(ConfigSubentryFlow):
-    """Create (or restore) a remote that only exists in Home Assistant."""
-
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> SubentryFlowResult:
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            taken = {
-                subentry.data.get(CONF_REMOTE_ID)
-                for subentry in self._get_entry().subentries.values()
-            }
-            typed = user_input.get(CONF_REMOTE_ID, "").strip()
-            try:
-                remote_id = parse_remote_id(typed) if typed else generate_remote_id(taken)
-            except ValueError:
-                errors[CONF_REMOTE_ID] = "invalid_remote_id"
-            else:
-                return self.async_create_entry(
-                    title=user_input["name"], data={CONF_REMOTE_ID: remote_id}
-                )
-        return self.async_show_form(
-            step_id="user",
-            errors=errors,
-            data_schema=vol.Schema(
-                {
-                    vol.Required("name"): selector.TextSelector(),
-                    vol.Optional(CONF_REMOTE_ID): selector.TextSelector(),
-                }
-            ),
+            return self.async_update_and_abort(entry, remote, data=data)
+        self.hass.config_entries.async_update_subentry(entry, remote, data=data)
+        return self.async_abort(
+            reason="device_added", description_placeholders={"remote": remote.title}
         )

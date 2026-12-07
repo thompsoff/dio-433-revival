@@ -15,7 +15,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entry,
         async_add_entities,
         {TYPE_REMOTE},
-        lambda hub, subentry: [RemoteEvent(hub, subentry)],
+        lambda hub, device: [RemoteEvent(hub, device)],
     )
 
 
@@ -32,8 +32,8 @@ class RemoteEvent(SelfLearningEntity, EventEntity):
         "group_dim",
     ]
 
-    def __init__(self, hub, subentry) -> None:
-        super().__init__(hub, subentry)
+    def __init__(self, hub, device) -> None:
+        super().__init__(hub, device)
 
     @callback
     def _async_press(self, frame: Frame) -> None:

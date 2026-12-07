@@ -28,11 +28,11 @@
     }
   },
   "config_subentries": {
-    "device": {
-      "entry_type": "Dispositivo",
+    "remote": {
+      "entry_type": "Mando",
       "initiate_flow": {
         "user": "Añadir un dispositivo",
-        "reconfigure": "Modificar"
+        "reconfigure": "Gestionar"
       },
       "step": {
         "user": {
@@ -43,10 +43,63 @@
           }
         },
         "reconfigure": {
-          "title": "Modificar este dispositivo",
+          "title": "{remote}",
+          "menu_options": {
+            "add": "Añadir un dispositivo a este mando",
+            "edit": "Modificar un dispositivo",
+            "remove": "Quitar dispositivos",
+            "rename": "Cambiar el nombre del mando"
+          }
+        },
+        "add": {
+          "title": "Añadir un dispositivo a {remote}",
+          "data": {
+            "type": "Tipo de dispositivo",
+            "method": "Cómo obtener su código"
+          }
+        },
+        "button": {
+          "title": "Elige el botón",
+          "description": "Mando {remote} (código {code}). Elige uno de sus 16 botones.",
+          "data": {
+            "button": "Número de botón (1 a 16)"
+          },
+          "data_description": {
+            "button": "Un mando tiene 16 botones, cada uno con su ON y su OFF. Da a cada dispositivo su propio número: los que comparten número reaccionan a la vez."
+          }
+        },
+        "edit": {
+          "title": "Modificar un dispositivo",
+          "data": {
+            "device": "Dispositivo"
+          }
+        },
+        "edit_menu": {
+          "title": "{name}",
           "menu_options": {
             "details": "Cambiar nombre y ajustes",
             "listen": "Volver a aprender el botón del mando"
+          }
+        },
+        "remove": {
+          "title": "Quitar dispositivos",
+          "description": "Se eliminan los dispositivos seleccionados y sus entidades. Los receptores conservan su emparejamiento.",
+          "data": {
+            "devices": "Dispositivos que quitar"
+          }
+        },
+        "rename": {
+          "title": "Cambiar el nombre del mando",
+          "data": {
+            "name": "Nombre"
+          }
+        },
+        "destination": {
+          "title": "¿Qué mando?",
+          "description": "Código {code}, botón {button}. Mandos que ya usan este código: {detected}. Deja el nombre vacío para llamar «{default}» a un mando nuevo.",
+          "data": {
+            "remote": "Añadir el dispositivo a",
+            "name": "Nombre del mando nuevo"
           }
         },
         "heard": {
@@ -87,9 +140,9 @@
         },
         "details": {
           "title": "Ajustes",
-          "description": "Mando {remote}, botón {button}. ON y OFF se deducen automáticamente. Ya lo usa: {used_by}",
+          "description": "Mando {remote} · código {code} · botón {button}. ON y OFF se deducen automáticamente. Ya usado por: {used_by}",
           "data": {
-            "name": "Nombre",
+            "name": "Nombre (vacío: nombre del mando y botón)",
             "repeats": "Tramas por orden",
             "transmitter": "Emisor (vacío: automático)",
             "travel_up": "Tiempo de subida",
@@ -131,29 +184,8 @@
       },
       "abort": {
         "reconfigure_successful": "Guardado",
+        "device_added": "Dispositivo añadido a «{remote}».",
         "not_loaded": "La integración no está en marcha"
-      }
-    },
-    "remote": {
-      "entry_type": "Mando virtual",
-      "initiate_flow": {
-        "user": "Añadir un mando virtual"
-      },
-      "step": {
-        "user": {
-          "title": "Nuevo mando virtual",
-          "description": "Deja el identificador vacío para generar uno. Escribe uno antiguo para recuperarlo.",
-          "data": {
-            "name": "Nombre",
-            "remote_id": "Identificador"
-          }
-        }
-      },
-      "error": {
-        "invalid_remote_id": "Número de 0 a 67108863"
-      },
-      "create_entry": {
-        "default": "Ya puedes añadir dispositivos a este mando: elige «Añadir un dispositivo» y después «Mando virtual (mando perdido)»."
       }
     }
   },
@@ -161,6 +193,11 @@
     "virtual_remote": {
       "options": {
         "new": "Crear un mando nuevo…"
+      }
+    },
+    "remote_target": {
+      "options": {
+        "new": "Un mando nuevo"
       }
     },
     "device_type": {
@@ -179,6 +216,13 @@
       "options": {
         "learn": "Pulsar su mando (recomendado)",
         "virtual": "Mando virtual (mando perdido)",
+        "manual": "Escribir el código"
+      }
+    },
+    "method_add": {
+      "options": {
+        "learn": "Pulsar el botón del mando (recomendado)",
+        "button": "Elegir un botón de este mando",
         "manual": "Escribir el código"
       }
     },
@@ -325,7 +369,7 @@
     },
     "export": {
       "name": "Exportar códigos",
-      "description": "Devuelve todos los dispositivos e identificadores, para guardar una copia."
+      "description": "Devuelve todos los mandos con sus dispositivos, como copia de seguridad."
     }
   },
   "exceptions": {

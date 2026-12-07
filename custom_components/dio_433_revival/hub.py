@@ -22,13 +22,13 @@ from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import (
     CONF_RECEIVERS,
-    CONF_REMOTE_ID,
     CONF_TRANSMITTERS,
     DEFAULT_REPEATS,
     DOMAIN,
     MAX_COMMANDS_PER_HOUR,
     TIMEBASE_US,
 )
+from .model import known_remote_ids
 from .protocol import Frame, PressFilter, decode, mask
 
 _LOGGER = logging.getLogger(__name__)
@@ -197,8 +197,4 @@ class RadioHub:
             await asyncio.sleep(_SPACING_SECONDS)
 
     def known_remote_ids(self) -> set[int]:
-        return {
-            subentry.data[CONF_REMOTE_ID]
-            for subentry in self.entry.subentries.values()
-            if CONF_REMOTE_ID in subentry.data
-        }
+        return known_remote_ids(self.entry)

@@ -19,7 +19,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entry,
         async_add_entities,
         {TYPE_SENSOR},
-        lambda hub, subentry: [SelfLearningSensor(hub, subentry)],
+        lambda hub, device: [SelfLearningSensor(hub, device)],
     )
 
 
@@ -29,8 +29,8 @@ class SelfLearningSensor(SelfLearningEntity, BinarySensorEntity):
     receive_only = True
     _attr_name = None
 
-    def __init__(self, hub, subentry) -> None:
-        super().__init__(hub, subentry)
+    def __init__(self, hub, device) -> None:
+        super().__init__(hub, device)
         self._attr_device_class = BinarySensorDeviceClass(self.data[CONF_SENSOR_CLASS])
         self._auto_off = self.data.get(CONF_AUTO_OFF, 0)
         self._attr_is_on = False

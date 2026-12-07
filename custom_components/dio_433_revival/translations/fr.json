@@ -28,11 +28,11 @@
     }
   },
   "config_subentries": {
-    "device": {
-      "entry_type": "Appareil",
+    "remote": {
+      "entry_type": "Télécommande",
       "initiate_flow": {
         "user": "Ajouter un appareil",
-        "reconfigure": "Modifier"
+        "reconfigure": "Gérer"
       },
       "step": {
         "user": {
@@ -43,10 +43,63 @@
           }
         },
         "reconfigure": {
-          "title": "Modifier cet appareil",
+          "title": "{remote}",
+          "menu_options": {
+            "add": "Ajouter un appareil à cette télécommande",
+            "edit": "Modifier un appareil",
+            "remove": "Retirer des appareils",
+            "rename": "Renommer la télécommande"
+          }
+        },
+        "add": {
+          "title": "Ajouter un appareil à {remote}",
+          "data": {
+            "type": "Type d'appareil",
+            "method": "Comment trouver son code"
+          }
+        },
+        "button": {
+          "title": "Choisir le bouton",
+          "description": "Télécommande {remote} (code {code}). Choisissez l'un de ses 16 boutons.",
+          "data": {
+            "button": "Numéro de bouton (1 à 16)"
+          },
+          "data_description": {
+            "button": "Une télécommande a 16 boutons, chacun avec son ON et son OFF. Donnez à chaque appareil son propre numéro : les appareils qui partagent un numéro réagissent ensemble."
+          }
+        },
+        "edit": {
+          "title": "Modifier un appareil",
+          "data": {
+            "device": "Appareil"
+          }
+        },
+        "edit_menu": {
+          "title": "{name}",
           "menu_options": {
             "details": "Modifier le nom et les réglages",
             "listen": "Réapprendre le bouton de la télécommande"
+          }
+        },
+        "remove": {
+          "title": "Retirer des appareils",
+          "description": "Les appareils sélectionnés et leurs entités sont supprimés. Les récepteurs gardent leur appairage.",
+          "data": {
+            "devices": "Appareils à retirer"
+          }
+        },
+        "rename": {
+          "title": "Renommer la télécommande",
+          "data": {
+            "name": "Nom"
+          }
+        },
+        "destination": {
+          "title": "Quelle télécommande ?",
+          "description": "Code {code}, bouton {button}. Télécommandes utilisant déjà ce code : {detected}. Laissez le nom vide pour appeler une nouvelle télécommande « {default} ».",
+          "data": {
+            "remote": "Ajouter l'appareil à",
+            "name": "Nom de la nouvelle télécommande"
           }
         },
         "heard": {
@@ -87,9 +140,9 @@
         },
         "details": {
           "title": "Réglages",
-          "description": "Télécommande {remote}, bouton {button}. ON et OFF sont déduits automatiquement. Déjà utilisé par : {used_by}",
+          "description": "Télécommande {remote} · code {code} · bouton {button}. ON et OFF sont déduits automatiquement. Déjà utilisé par : {used_by}",
           "data": {
-            "name": "Nom",
+            "name": "Nom (vide : nom de la télécommande et bouton)",
             "repeats": "Trames par commande",
             "transmitter": "Émetteur (vide : automatique)",
             "travel_up": "Durée de montée",
@@ -131,29 +184,8 @@
       },
       "abort": {
         "reconfigure_successful": "Enregistré",
+        "device_added": "Appareil ajouté à « {remote} ».",
         "not_loaded": "L'intégration n'est pas démarrée"
-      }
-    },
-    "remote": {
-      "entry_type": "Télécommande virtuelle",
-      "initiate_flow": {
-        "user": "Ajouter une télécommande virtuelle"
-      },
-      "step": {
-        "user": {
-          "title": "Nouvelle télécommande virtuelle",
-          "description": "Laissez l'identifiant vide pour en générer un. Saisissez un ancien identifiant pour le restaurer.",
-          "data": {
-            "name": "Nom",
-            "remote_id": "Identifiant"
-          }
-        }
-      },
-      "error": {
-        "invalid_remote_id": "Nombre de 0 à 67108863"
-      },
-      "create_entry": {
-        "default": "Vous pouvez à présent ajouter un appareil à cette télécommande : choisissez « Ajouter un appareil », puis « Télécommande virtuelle (télécommande perdue) »."
       }
     }
   },
@@ -161,6 +193,11 @@
     "virtual_remote": {
       "options": {
         "new": "Créer une nouvelle télécommande…"
+      }
+    },
+    "remote_target": {
+      "options": {
+        "new": "Une nouvelle télécommande"
       }
     },
     "device_type": {
@@ -179,6 +216,13 @@
       "options": {
         "learn": "Appuyer sur sa télécommande (recommandé)",
         "virtual": "Télécommande virtuelle (télécommande perdue)",
+        "manual": "Saisir le code"
+      }
+    },
+    "method_add": {
+      "options": {
+        "learn": "Appuyer sur le bouton de la télécommande (recommandé)",
+        "button": "Choisir un bouton de cette télécommande",
         "manual": "Saisir le code"
       }
     },
@@ -325,7 +369,7 @@
     },
     "export": {
       "name": "Exporter les codes",
-      "description": "Renvoie tous les appareils et identifiants, pour les sauvegarder."
+      "description": "Renvoie toutes les télécommandes et leurs appareils, pour les sauvegarder."
     }
   },
   "exceptions": {

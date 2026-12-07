@@ -19,7 +19,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entry,
         async_add_entities,
         {TYPE_SWITCH, TYPE_GROUP},
-        lambda hub, subentry: [SelfLearningSwitch(hub, subentry)],
+        lambda hub, device: [SelfLearningSwitch(hub, device)],
     )
 
 
@@ -29,9 +29,9 @@ class SelfLearningSwitch(SelfLearningEntity, SwitchEntity, RestoreEntity):
     _attr_assumed_state = True
     _attr_name = None
 
-    def __init__(self, hub, subentry) -> None:
-        super().__init__(hub, subentry)
-        self._group = subentry.data[CONF_TYPE] == TYPE_GROUP
+    def __init__(self, hub, device) -> None:
+        super().__init__(hub, device)
+        self._group = device.data[CONF_TYPE] == TYPE_GROUP
         if not self._group:
             self._attr_device_class = SwitchDeviceClass.OUTLET
 

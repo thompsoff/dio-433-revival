@@ -28,11 +28,11 @@
     }
   },
   "config_subentries": {
-    "device": {
-      "entry_type": "Device",
+    "remote": {
+      "entry_type": "Remote",
       "initiate_flow": {
         "user": "Add a device",
-        "reconfigure": "Change"
+        "reconfigure": "Manage"
       },
       "step": {
         "user": {
@@ -43,10 +43,63 @@
           }
         },
         "reconfigure": {
-          "title": "Change this device",
+          "title": "{remote}",
+          "menu_options": {
+            "add": "Add a device to this remote",
+            "edit": "Change a device",
+            "remove": "Remove devices",
+            "rename": "Rename the remote"
+          }
+        },
+        "add": {
+          "title": "Add a device to {remote}",
+          "data": {
+            "type": "Device type",
+            "method": "How to find its code"
+          }
+        },
+        "button": {
+          "title": "Choose the button",
+          "description": "Remote {remote} (code {code}). Pick one of its 16 buttons.",
+          "data": {
+            "button": "Button number (1 to 16)"
+          },
+          "data_description": {
+            "button": "A remote has 16 buttons, each with its own ON and OFF. Give each device its own number: devices sharing a number react together."
+          }
+        },
+        "edit": {
+          "title": "Change a device",
+          "data": {
+            "device": "Device"
+          }
+        },
+        "edit_menu": {
+          "title": "{name}",
           "menu_options": {
             "details": "Change name and settings",
             "listen": "Learn the remote button again"
+          }
+        },
+        "remove": {
+          "title": "Remove devices",
+          "description": "The selected devices and their entities are deleted. Receivers keep their pairing.",
+          "data": {
+            "devices": "Devices to remove"
+          }
+        },
+        "rename": {
+          "title": "Rename the remote",
+          "data": {
+            "name": "Name"
+          }
+        },
+        "destination": {
+          "title": "Which remote?",
+          "description": "Code {code}, button {button}. Remotes already using this code: {detected}. Leave the name empty to call a new remote “{default}”.",
+          "data": {
+            "remote": "Add the device to",
+            "name": "Name of the new remote"
           }
         },
         "heard": {
@@ -87,9 +140,9 @@
         },
         "details": {
           "title": "Settings",
-          "description": "Remote {remote}, button {button}. ON and OFF are deduced automatically. Already used by: {used_by}",
+          "description": "Remote {remote} · code {code} · button {button}. ON and OFF are deduced automatically. Already used by: {used_by}",
           "data": {
-            "name": "Name",
+            "name": "Name (empty: remote name and button)",
             "repeats": "Frames per command",
             "transmitter": "Transmitter (empty: automatic)",
             "travel_up": "Time to open",
@@ -131,29 +184,8 @@
       },
       "abort": {
         "reconfigure_successful": "Saved",
+        "device_added": "Device added to “{remote}”.",
         "not_loaded": "The integration is not running"
-      }
-    },
-    "remote": {
-      "entry_type": "Virtual remote",
-      "initiate_flow": {
-        "user": "Add a virtual remote"
-      },
-      "step": {
-        "user": {
-          "title": "New virtual remote",
-          "description": "Leave the id empty to generate one. Type an old id to restore it.",
-          "data": {
-            "name": "Name",
-            "remote_id": "Remote id"
-          }
-        }
-      },
-      "error": {
-        "invalid_remote_id": "Number from 0 to 67108863"
-      },
-      "create_entry": {
-        "default": "You can now add devices to this remote: choose “Add a device”, then “Virtual remote (lost remote)”."
       }
     }
   },
@@ -161,6 +193,11 @@
     "virtual_remote": {
       "options": {
         "new": "Create a new virtual remote…"
+      }
+    },
+    "remote_target": {
+      "options": {
+        "new": "A new remote"
       }
     },
     "device_type": {
@@ -179,6 +216,13 @@
       "options": {
         "learn": "Press its remote (recommended)",
         "virtual": "Virtual remote (lost remote)",
+        "manual": "Type the code"
+      }
+    },
+    "method_add": {
+      "options": {
+        "learn": "Press the button on the remote (recommended)",
+        "button": "Choose a button of this remote",
         "manual": "Type the code"
       }
     },
@@ -325,7 +369,7 @@
     },
     "export": {
       "name": "Export codes",
-      "description": "Returns all devices and remote ids, to keep a backup."
+      "description": "Returns all remotes with their devices, to keep a backup."
     }
   },
   "exceptions": {

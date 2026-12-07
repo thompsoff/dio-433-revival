@@ -155,6 +155,12 @@ of the YAML.
 
 To change the radios later, open the integration and choose **Reconfigure**.
 
+### Remotes and devices
+
+The integration page shows one card per **remote**, listing the devices it controls (one per
+button). A remote is either a real one, learned by pressing its buttons, or a **virtual remote**
+that only exists in Home Assistant, for receivers whose remote was lost.
+
 ### Add a device
 
 On the integration page, click **Add a device**, choose the device type, then how to find its code:
@@ -163,23 +169,31 @@ On the integration page, click **Add a device**, choose the device type, then ho
   remote once, ON or OFF, close to the radio: ON and OFF are both deduced from one press. If several
   signals are heard, pick yours from the list (the most frequent one is usually right).
 - **Virtual remote (lost remote).** Home Assistant uses a code of its own: create a new virtual
-  remote (saved under the device's name) or reuse one, and pick a button number. Put the receiver in
-  learning mode (its learn button, or unplug it and plug it back in; see its manual) and click
-  **Send the pairing code** within a few seconds.
+  remote or reuse one, and pick a button number. Put the receiver in learning mode (its learn button,
+  or unplug it and plug it back in; see its manual) and click **Send the pairing code** within a few
+  seconds.
 - **Type the code.** Enter a remote id (0 to 67108863, decimal or `0x…` hexadecimal) and a button
   number (1 to 16), found for example with the [`listen` action](#actions).
 
-Then name the device, adjust its settings, and test it: **Send ON** and **Send OFF** really operate
-the device. Save once it reacts.
+Then choose the remote that receives the device: a remote already using this code (listed first),
+another remote, or a new one, which you name. Name the device, adjust its settings, and test it:
+**Send ON** and **Send OFF** really operate the device. Save once it reacts.
 
-To rename a device, change its settings or learn its button again, click **Change** next to it.
+A device left unnamed is called after its remote and button, for example *Living room – button 2*.
+A new remote left unnamed is called after its code, for example *Remote ••F6A6*.
 
-### Virtual remotes
+### Manage a remote
 
-**Add a virtual remote** creates a remote that only exists in Home Assistant, to which several
-devices can be paired. Leave the id empty to generate one, or type an old id (from the
-[`export` action](#actions)) to restore it after a reinstall: receivers that learned it obey again
-without pairing.
+Click the cog of a remote card to:
+
+- **add a device** to this remote: press its button, choose one of its 16 buttons, or type a code;
+- **change a device**: its name and settings, or learn its button again;
+- **remove devices**;
+- **rename the remote**.
+
+A device can also be deleted from its own device page. To restore a virtual remote after a
+reinstall, add a device with **Type the code** and its old id (from the [`export` action](#actions)):
+receivers that learned it obey again without pairing.
 
 ## Actions
 
@@ -189,7 +203,7 @@ These actions are reserved for administrators.
 | --- | --- |
 | `dio_433_revival.send` | Sends a command: `remote_id`, `button` (1–16), `command` (`on`, `off`, `dim`), `level` (0–100 %, for `dim`), `group`, `repeats` (1–15 frames). |
 | `dio_433_revival.listen` | Listens for `duration` seconds (1–30) and returns the signals heard: remote id, button, group, ON/OFF or dim level, number of frames. |
-| `dio_433_revival.export` | Returns every device and virtual remote with its settings, to keep a backup of the codes. |
+| `dio_433_revival.export` | Returns every remote with its devices and their settings, to keep a backup of the codes. |
 
 ```yaml
 action: dio_433_revival.send

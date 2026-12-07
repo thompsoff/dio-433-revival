@@ -29,7 +29,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entry,
         async_add_entities,
         {TYPE_COVER},
-        lambda hub, subentry: [SelfLearningCover(hub, subentry)],
+        lambda hub, device: [SelfLearningCover(hub, device)],
     )
 
 
@@ -40,8 +40,8 @@ class SelfLearningCover(SelfLearningEntity, CoverEntity, RestoreEntity):
     _attr_name = None
     _attr_device_class = CoverDeviceClass.SHUTTER
 
-    def __init__(self, hub, subentry) -> None:
-        super().__init__(hub, subentry)
+    def __init__(self, hub, device) -> None:
+        super().__init__(hub, device)
         self._invert: bool = self.data.get(CONF_INVERT, False)
         self._travel = {
             1: float(self.data.get(CONF_TRAVEL_UP) or 30),

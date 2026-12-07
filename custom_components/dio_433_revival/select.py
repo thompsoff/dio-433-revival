@@ -16,7 +16,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entry,
         async_add_entities,
         {TYPE_HEATER},
-        lambda hub, subentry: [SelfLearningHeater(hub, subentry)],
+        lambda hub, device: [SelfLearningHeater(hub, device)],
     )
 
 
@@ -25,8 +25,8 @@ class SelfLearningHeater(SelfLearningEntity, SelectEntity, RestoreEntity):
 
     _attr_translation_key = "heating_mode"
 
-    def __init__(self, hub, subentry) -> None:
-        super().__init__(hub, subentry)
+    def __init__(self, hub, device) -> None:
+        super().__init__(hub, device)
         self._modes = {True: self.data[CONF_MODE_ON], False: self.data[CONF_MODE_OFF]}
         self._attr_options = list(self._modes.values())
         self._attr_current_option = None

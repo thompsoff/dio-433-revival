@@ -19,7 +19,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entry,
         async_add_entities,
         {TYPE_LIGHT, TYPE_DIMMER},
-        lambda hub, subentry: [SelfLearningLight(hub, subentry)],
+        lambda hub, device: [SelfLearningLight(hub, device)],
     )
 
 
@@ -29,9 +29,9 @@ class SelfLearningLight(SelfLearningEntity, LightEntity, RestoreEntity):
     _attr_assumed_state = True
     _attr_name = None
 
-    def __init__(self, hub, subentry) -> None:
-        super().__init__(hub, subentry)
-        mode = ColorMode.BRIGHTNESS if subentry.data[CONF_TYPE] == TYPE_DIMMER else ColorMode.ONOFF
+    def __init__(self, hub, device) -> None:
+        super().__init__(hub, device)
+        mode = ColorMode.BRIGHTNESS if device.data[CONF_TYPE] == TYPE_DIMMER else ColorMode.ONOFF
         self._attr_color_mode = mode
         self._attr_supported_color_modes = {mode}
 

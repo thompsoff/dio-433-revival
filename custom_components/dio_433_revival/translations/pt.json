@@ -28,11 +28,11 @@
     }
   },
   "config_subentries": {
-    "device": {
-      "entry_type": "Dispositivo",
+    "remote": {
+      "entry_type": "Comando",
       "initiate_flow": {
         "user": "Adicionar um dispositivo",
-        "reconfigure": "Alterar"
+        "reconfigure": "Gerir"
       },
       "step": {
         "user": {
@@ -43,10 +43,63 @@
           }
         },
         "reconfigure": {
-          "title": "Alterar este dispositivo",
+          "title": "{remote}",
+          "menu_options": {
+            "add": "Adicionar um dispositivo a este comando",
+            "edit": "Alterar um dispositivo",
+            "remove": "Remover dispositivos",
+            "rename": "Mudar o nome do comando"
+          }
+        },
+        "add": {
+          "title": "Adicionar um dispositivo a {remote}",
+          "data": {
+            "type": "Tipo de dispositivo",
+            "method": "Como obter o código"
+          }
+        },
+        "button": {
+          "title": "Escolha o botão",
+          "description": "Comando {remote} (código {code}). Escolha um dos seus 16 botões.",
+          "data": {
+            "button": "Número do botão (1 a 16)"
+          },
+          "data_description": {
+            "button": "Um comando tem 16 botões, cada um com o seu ON e OFF. Dê a cada dispositivo o seu próprio número: os que partilham um número reagem em conjunto."
+          }
+        },
+        "edit": {
+          "title": "Alterar um dispositivo",
+          "data": {
+            "device": "Dispositivo"
+          }
+        },
+        "edit_menu": {
+          "title": "{name}",
           "menu_options": {
             "details": "Alterar o nome e as definições",
             "listen": "Voltar a aprender o botão do comando"
+          }
+        },
+        "remove": {
+          "title": "Remover dispositivos",
+          "description": "Os dispositivos selecionados e as suas entidades são eliminados. Os recetores mantêm o emparelhamento.",
+          "data": {
+            "devices": "Dispositivos a remover"
+          }
+        },
+        "rename": {
+          "title": "Mudar o nome do comando",
+          "data": {
+            "name": "Nome"
+          }
+        },
+        "destination": {
+          "title": "Que comando?",
+          "description": "Código {code}, botão {button}. Comandos que já usam este código: {detected}. Deixe o nome vazio para chamar «{default}» a um comando novo.",
+          "data": {
+            "remote": "Adicionar o dispositivo a",
+            "name": "Nome do comando novo"
           }
         },
         "heard": {
@@ -87,9 +140,9 @@
         },
         "details": {
           "title": "Definições",
-          "description": "Comando {remote}, botão {button}. ON e OFF são deduzidos automaticamente. Já utilizado por: {used_by}",
+          "description": "Comando {remote} · código {code} · botão {button}. ON e OFF são deduzidos automaticamente. Já usado por: {used_by}",
           "data": {
-            "name": "Nome",
+            "name": "Nome (vazio: nome do comando e botão)",
             "repeats": "Tramas por comando",
             "transmitter": "Emissor (vazio: automático)",
             "travel_up": "Tempo de subida",
@@ -131,29 +184,8 @@
       },
       "abort": {
         "reconfigure_successful": "Guardado",
+        "device_added": "Dispositivo adicionado a «{remote}».",
         "not_loaded": "A integração não está em execução"
-      }
-    },
-    "remote": {
-      "entry_type": "Comando virtual",
-      "initiate_flow": {
-        "user": "Adicionar um comando virtual"
-      },
-      "step": {
-        "user": {
-          "title": "Novo comando virtual",
-          "description": "Deixe o identificador vazio para gerar um. Introduza um antigo para o recuperar.",
-          "data": {
-            "name": "Nome",
-            "remote_id": "Identificador"
-          }
-        }
-      },
-      "error": {
-        "invalid_remote_id": "Número de 0 a 67108863"
-      },
-      "create_entry": {
-        "default": "Já pode adicionar dispositivos a este comando: escolha «Adicionar um dispositivo» e depois «Comando virtual (comando perdido)»."
       }
     }
   },
@@ -161,6 +193,11 @@
     "virtual_remote": {
       "options": {
         "new": "Criar um novo comando…"
+      }
+    },
+    "remote_target": {
+      "options": {
+        "new": "Um comando novo"
       }
     },
     "device_type": {
@@ -179,6 +216,13 @@
       "options": {
         "learn": "Premir o respetivo comando (recomendado)",
         "virtual": "Comando virtual (comando perdido)",
+        "manual": "Introduzir o código"
+      }
+    },
+    "method_add": {
+      "options": {
+        "learn": "Premir o botão do comando (recomendado)",
+        "button": "Escolher um botão deste comando",
         "manual": "Introduzir o código"
       }
     },
@@ -325,7 +369,7 @@
     },
     "export": {
       "name": "Exportar códigos",
-      "description": "Devolve todos os dispositivos e identificadores, para guardar uma cópia."
+      "description": "Devolve todos os comandos com os seus dispositivos, como cópia de segurança."
     }
   },
   "exceptions": {

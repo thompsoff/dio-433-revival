@@ -28,11 +28,11 @@
     }
   },
   "config_subentries": {
-    "device": {
-      "entry_type": "Apparaat",
+    "remote": {
+      "entry_type": "Afstandsbediening",
       "initiate_flow": {
         "user": "Apparaat toevoegen",
-        "reconfigure": "Wijzigen"
+        "reconfigure": "Beheren"
       },
       "step": {
         "user": {
@@ -43,10 +43,63 @@
           }
         },
         "reconfigure": {
-          "title": "Dit apparaat wijzigen",
+          "title": "{remote}",
+          "menu_options": {
+            "add": "Apparaat aan deze afstandsbediening toevoegen",
+            "edit": "Een apparaat wijzigen",
+            "remove": "Apparaten verwijderen",
+            "rename": "Afstandsbediening hernoemen"
+          }
+        },
+        "add": {
+          "title": "Apparaat toevoegen aan {remote}",
+          "data": {
+            "type": "Soort apparaat",
+            "method": "Hoe de code gevonden wordt"
+          }
+        },
+        "button": {
+          "title": "Kies de knop",
+          "description": "Afstandsbediening {remote} (code {code}). Kies een van de 16 knoppen.",
+          "data": {
+            "button": "Knopnummer (1 tot 16)"
+          },
+          "data_description": {
+            "button": "Een afstandsbediening heeft 16 knoppen, elk met een eigen ON en OFF. Geef elk apparaat een eigen nummer: apparaten met hetzelfde nummer reageren samen."
+          }
+        },
+        "edit": {
+          "title": "Een apparaat wijzigen",
+          "data": {
+            "device": "Apparaat"
+          }
+        },
+        "edit_menu": {
+          "title": "{name}",
           "menu_options": {
             "details": "Naam en instellingen wijzigen",
             "listen": "De knop van de afstandsbediening opnieuw leren"
+          }
+        },
+        "remove": {
+          "title": "Apparaten verwijderen",
+          "description": "De gekozen apparaten en hun entiteiten worden verwijderd. Ontvangers blijven gekoppeld.",
+          "data": {
+            "devices": "Te verwijderen apparaten"
+          }
+        },
+        "rename": {
+          "title": "Afstandsbediening hernoemen",
+          "data": {
+            "name": "Naam"
+          }
+        },
+        "destination": {
+          "title": "Welke afstandsbediening?",
+          "description": "Code {code}, knop {button}. Afstandsbedieningen die deze code al gebruiken: {detected}. Laat de naam leeg om een nieuwe afstandsbediening “{default}” te noemen.",
+          "data": {
+            "remote": "Apparaat toevoegen aan",
+            "name": "Naam van de nieuwe afstandsbediening"
           }
         },
         "heard": {
@@ -87,9 +140,9 @@
         },
         "details": {
           "title": "Instellingen",
-          "description": "Afstandsbediening {remote}, knop {button}. ON en OFF worden automatisch afgeleid. Al in gebruik door: {used_by}",
+          "description": "Afstandsbediening {remote} · code {code} · knop {button}. ON en OFF worden automatisch afgeleid. Al gebruikt door: {used_by}",
           "data": {
-            "name": "Naam",
+            "name": "Naam (leeg: naam van de afstandsbediening en knop)",
             "repeats": "Frames per commando",
             "transmitter": "Zender (leeg: automatisch)",
             "travel_up": "Tijd om te openen",
@@ -131,29 +184,8 @@
       },
       "abort": {
         "reconfigure_successful": "Opgeslagen",
+        "device_added": "Apparaat toegevoegd aan “{remote}”.",
         "not_loaded": "De integratie is niet actief"
-      }
-    },
-    "remote": {
-      "entry_type": "Virtuele afstandsbediening",
-      "initiate_flow": {
-        "user": "Virtuele afstandsbediening toevoegen"
-      },
-      "step": {
-        "user": {
-          "title": "Nieuwe virtuele afstandsbediening",
-          "description": "Laat het ID leeg om er een te maken. Voer een oud ID in om het te herstellen.",
-          "data": {
-            "name": "Naam",
-            "remote_id": "ID"
-          }
-        }
-      },
-      "error": {
-        "invalid_remote_id": "Getal van 0 tot 67108863"
-      },
-      "create_entry": {
-        "default": "Je kunt nu apparaten aan deze afstandsbediening toevoegen: kies “Apparaat toevoegen” en daarna “Virtuele afstandsbediening (afstandsbediening kwijt)”."
       }
     }
   },
@@ -161,6 +193,11 @@
     "virtual_remote": {
       "options": {
         "new": "Een nieuwe afstandsbediening maken…"
+      }
+    },
+    "remote_target": {
+      "options": {
+        "new": "Een nieuwe afstandsbediening"
       }
     },
     "device_type": {
@@ -179,6 +216,13 @@
       "options": {
         "learn": "Op de afstandsbediening drukken (aanbevolen)",
         "virtual": "Virtuele afstandsbediening (afstandsbediening kwijt)",
+        "manual": "De code invoeren"
+      }
+    },
+    "method_add": {
+      "options": {
+        "learn": "Op de knop van de afstandsbediening drukken (aanbevolen)",
+        "button": "Een knop van deze afstandsbediening kiezen",
         "manual": "De code invoeren"
       }
     },
@@ -325,7 +369,7 @@
     },
     "export": {
       "name": "Codes exporteren",
-      "description": "Geeft alle apparaten en ID's terug, om een reservekopie te bewaren."
+      "description": "Geeft alle afstandsbedieningen met hun apparaten terug, als back-up."
     }
   },
   "exceptions": {

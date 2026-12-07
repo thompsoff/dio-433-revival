@@ -52,16 +52,69 @@ def texts(language: str) -> dict:
         },
     }
     button_number = t("Button number (1 to 16)", "Numéro de bouton (1 à 16)")
+    button_help = t(
+        "A remote has 16 buttons, each with its own ON and OFF. Give each device its own number: devices sharing a number react together.",
+        "Une télécommande a 16 boutons, chacun avec son ON et son OFF. Donnez à chaque appareil son propre numéro : les appareils qui partagent un numéro réagissent ensemble.",
+    )
     device_steps = {
         "user": {
             "title": t("Add a device", "Ajouter un appareil"),
             "data": {"type": t("Device type", "Type d'appareil"), "method": t("How to find its code", "Comment trouver son code")},
         },
         "reconfigure": {
-            "title": t("Change this device", "Modifier cet appareil"),
+            "title": "{remote}",
+            "menu_options": {
+                "add": t("Add a device to this remote", "Ajouter un appareil à cette télécommande"),
+                "edit": t("Change a device", "Modifier un appareil"),
+                "remove": t("Remove devices", "Retirer des appareils"),
+                "rename": t("Rename the remote", "Renommer la télécommande"),
+            },
+        },
+        "add": {
+            "title": t("Add a device to {remote}", "Ajouter un appareil à {remote}"),
+            "data": {"type": t("Device type", "Type d'appareil"), "method": t("How to find its code", "Comment trouver son code")},
+        },
+        "button": {
+            "title": t("Choose the button", "Choisir le bouton"),
+            "description": t(
+                "Remote {remote} (code {code}). Pick one of its 16 buttons.",
+                "Télécommande {remote} (code {code}). Choisissez l'un de ses 16 boutons.",
+            ),
+            "data": {"button": button_number},
+            "data_description": {"button": button_help},
+        },
+        "edit": {
+            "title": t("Change a device", "Modifier un appareil"),
+            "data": {"device": t("Device", "Appareil")},
+        },
+        "edit_menu": {
+            "title": "{name}",
             "menu_options": {
                 "details": t("Change name and settings", "Modifier le nom et les réglages"),
                 "listen": t("Learn the remote button again", "Réapprendre le bouton de la télécommande"),
+            },
+        },
+        "remove": {
+            "title": t("Remove devices", "Retirer des appareils"),
+            "description": t(
+                "The selected devices and their entities are deleted. Receivers keep their pairing.",
+                "Les appareils sélectionnés et leurs entités sont supprimés. Les récepteurs gardent leur appairage.",
+            ),
+            "data": {"devices": t("Devices to remove", "Appareils à retirer")},
+        },
+        "rename": {
+            "title": t("Rename the remote", "Renommer la télécommande"),
+            "data": {"name": t("Name", "Nom")},
+        },
+        "destination": {
+            "title": t("Which remote?", "Quelle télécommande ?"),
+            "description": t(
+                "Code {code}, button {button}. Remotes already using this code: {detected}. Leave the name empty to call a new remote “{default}”.",
+                "Code {code}, bouton {button}. Télécommandes utilisant déjà ce code : {detected}. Laissez le nom vide pour appeler une nouvelle télécommande « {default} ».",
+            ),
+            "data": {
+                "remote": t("Add the device to", "Ajouter l'appareil à"),
+                "name": t("Name of the new remote", "Nom de la nouvelle télécommande"),
             },
         },
         "heard": {
@@ -87,10 +140,7 @@ def texts(language: str) -> dict:
                 "Home Assistant utilisera son propre code, que vous apprendrez ensuite au récepteur. Créez une télécommande virtuelle ou reprenez-en une.",
             ),
             "data": {"remote": t("Virtual remote", "Télécommande virtuelle"), "button": button_number},
-            "data_description": {"button": t(
-                "A remote has 16 buttons, each with its own ON and OFF. Give each device its own number: devices sharing a number react together.",
-                "Une télécommande a 16 boutons, chacun avec son ON et son OFF. Donnez à chaque appareil son propre numéro : les appareils qui partagent un numéro réagissent ensemble.",
-            )},
+            "data_description": {"button": button_help},
         },
         "manual": {
             "title": t("Type the code", "Saisir le code"),
@@ -103,11 +153,11 @@ def texts(language: str) -> dict:
         "details": {
             "title": t("Settings", "Réglages"),
             "description": t(
-                "Remote {remote}, button {button}. ON and OFF are deduced automatically. Already used by: {used_by}",
-                "Télécommande {remote}, bouton {button}. ON et OFF sont déduits automatiquement. Déjà utilisé par : {used_by}",
+                "Remote {remote} · code {code} · button {button}. ON and OFF are deduced automatically. Already used by: {used_by}",
+                "Télécommande {remote} · code {code} · bouton {button}. ON et OFF sont déduits automatiquement. Déjà utilisé par : {used_by}",
             ),
             "data": {
-                "name": t("Name", "Nom"),
+                "name": t("Name (empty: remote name and button)", "Nom (vide : nom de la télécommande et bouton)"),
                 "repeats": t("Frames per command", "Trames par commande"),
                 "transmitter": t("Transmitter (empty: automatic)", "Émetteur (vide : automatique)"),
                 "travel_up": t("Time to open", "Durée de montée"),
@@ -167,9 +217,9 @@ def texts(language: str) -> dict:
             },
         },
         "config_subentries": {
-            "device": {
-                "entry_type": t("Device", "Appareil"),
-                "initiate_flow": {"user": t("Add a device", "Ajouter un appareil"), "reconfigure": t("Change", "Modifier")},
+            "remote": {
+                "entry_type": t("Remote", "Télécommande"),
+                "initiate_flow": {"user": t("Add a device", "Ajouter un appareil"), "reconfigure": t("Manage", "Gérer")},
                 "step": device_steps,
                 "progress": {
                     "listening": t(
@@ -184,31 +234,14 @@ def texts(language: str) -> dict:
                 },
                 "abort": {
                     "reconfigure_successful": t("Saved", "Enregistré"),
+                    "device_added": t("Device added to “{remote}”.", "Appareil ajouté à « {remote} »."),
                     "not_loaded": t("The integration is not running", "L'intégration n'est pas démarrée"),
                 },
-            },
-            "remote": {
-                "entry_type": t("Virtual remote", "Télécommande virtuelle"),
-                "initiate_flow": {"user": t("Add a virtual remote", "Ajouter une télécommande virtuelle")},
-                "step": {
-                    "user": {
-                        "title": t("New virtual remote", "Nouvelle télécommande virtuelle"),
-                        "description": t(
-                            "Leave the id empty to generate one. Type an old id to restore it.",
-                            "Laissez l'identifiant vide pour en générer un. Saisissez un ancien identifiant pour le restaurer.",
-                        ),
-                        "data": {"name": t("Name", "Nom"), "remote_id": t("Remote id", "Identifiant")},
-                    }
-                },
-                "error": {"invalid_remote_id": t("Number from 0 to 67108863", "Nombre de 0 à 67108863")},
-                "create_entry": {"default": t(
-                    "You can now add devices to this remote: choose “Add a device”, then “Virtual remote (lost remote)”.",
-                    "Vous pouvez à présent ajouter un appareil à cette télécommande : choisissez « Ajouter un appareil », puis « Télécommande virtuelle (télécommande perdue) ».",
-                )},
             },
         },
         "selector": {
             "virtual_remote": {"options": {"new": t("Create a new virtual remote…", "Créer une nouvelle télécommande…")}},
+            "remote_target": {"options": {"new": t("A new remote", "Une nouvelle télécommande")}},
             "device_type": {"options": {
                 "switch": t("Plug / switch", "Prise / interrupteur"),
                 "light": t("Light", "Lampe"),
@@ -222,6 +255,11 @@ def texts(language: str) -> dict:
             "method": {"options": {
                 "learn": t("Press its remote (recommended)", "Appuyer sur sa télécommande (recommandé)"),
                 "virtual": t("Virtual remote (lost remote)", "Télécommande virtuelle (télécommande perdue)"),
+                "manual": t("Type the code", "Saisir le code"),
+            }},
+            "method_add": {"options": {
+                "learn": t("Press the button on the remote (recommended)", "Appuyer sur le bouton de la télécommande (recommandé)"),
+                "button": t("Choose a button of this remote", "Choisir un bouton de cette télécommande"),
                 "manual": t("Type the code", "Saisir le code"),
             }},
             "heater_mode": {"options": modes},
@@ -261,8 +299,8 @@ def texts(language: str) -> dict:
             "export": {
                 "name": t("Export codes", "Exporter les codes"),
                 "description": t(
-                    "Returns all devices and remote ids, to keep a backup.",
-                    "Renvoie tous les appareils et identifiants, pour les sauvegarder.",
+                    "Returns all remotes with their devices, to keep a backup.",
+                    "Renvoie toutes les télécommandes et leurs appareils, pour les sauvegarder.",
                 ),
             },
         },

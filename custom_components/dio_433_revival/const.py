@@ -10,8 +10,9 @@ PAIRING_REPEATS = 10
 LISTEN_SECONDS = 30
 MAX_COMMANDS_PER_HOUR = 300
 
-SUBENTRY_DEVICE = "device"
+# A sub-entry is one remote (learned, virtual or typed) holding its devices
 SUBENTRY_REMOTE = "remote"
+SUBENTRY_DEVICE = "device"  # version 1 only: one sub-entry per device
 
 CONF_TRANSMITTERS = "transmitters"
 CONF_RECEIVERS = "receivers"
@@ -28,6 +29,8 @@ CONF_MODE_ON = "mode_on"
 CONF_MODE_OFF = "mode_off"
 CONF_SENSOR_CLASS = "sensor_class"
 CONF_AUTO_OFF = "auto_off"
+CONF_DEVICES = "devices"
+CONF_NAME = "name"
 
 TYPE_SWITCH = "switch"
 TYPE_LIGHT = "light"
@@ -61,3 +64,23 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.SWITCH,
 ]
+
+# Names given when the user leaves them empty, by Home Assistant language
+REMOTE_NAME = {
+    "en": "Remote {code}",
+    "fr": "Télécommande {code}",
+    "nl": "Afstandsbediening {code}",
+    "de": "Fernbedienung {code}",
+    "es": "Mando {code}",
+    "it": "Telecomando {code}",
+    "pt": "Comando {code}",
+}
+BUTTON_NAME = {
+    "en": "{remote} – button {button}",
+    "fr": "{remote} – bouton {button}",
+    "nl": "{remote} – knop {button}",
+    "de": "{remote} – Taste {button}",
+    "es": "{remote} – botón {button}",
+    "it": "{remote} – tasto {button}",
+    "pt": "{remote} – botão {button}",
+}

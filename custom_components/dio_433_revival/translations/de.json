@@ -28,11 +28,11 @@
     }
   },
   "config_subentries": {
-    "device": {
-      "entry_type": "Gerät",
+    "remote": {
+      "entry_type": "Fernbedienung",
       "initiate_flow": {
         "user": "Gerät hinzufügen",
-        "reconfigure": "Ändern"
+        "reconfigure": "Verwalten"
       },
       "step": {
         "user": {
@@ -43,10 +43,63 @@
           }
         },
         "reconfigure": {
-          "title": "Dieses Gerät ändern",
+          "title": "{remote}",
+          "menu_options": {
+            "add": "Gerät zu dieser Fernbedienung hinzufügen",
+            "edit": "Ein Gerät ändern",
+            "remove": "Geräte entfernen",
+            "rename": "Fernbedienung umbenennen"
+          }
+        },
+        "add": {
+          "title": "Gerät zu {remote} hinzufügen",
+          "data": {
+            "type": "Gerätetyp",
+            "method": "Wie der Code ermittelt wird"
+          }
+        },
+        "button": {
+          "title": "Taste wählen",
+          "description": "Fernbedienung {remote} (Code {code}). Wähle eine ihrer 16 Tasten.",
+          "data": {
+            "button": "Tastennummer (1 bis 16)"
+          },
+          "data_description": {
+            "button": "Eine Fernbedienung hat 16 Tasten, jede mit eigenem ON und OFF. Gib jedem Gerät eine eigene Nummer: Geräte mit derselben Nummer reagieren gemeinsam."
+          }
+        },
+        "edit": {
+          "title": "Ein Gerät ändern",
+          "data": {
+            "device": "Gerät"
+          }
+        },
+        "edit_menu": {
+          "title": "{name}",
           "menu_options": {
             "details": "Name und Einstellungen ändern",
             "listen": "Taste der Fernbedienung neu anlernen"
+          }
+        },
+        "remove": {
+          "title": "Geräte entfernen",
+          "description": "Die gewählten Geräte und ihre Entitäten werden gelöscht. Empfänger bleiben angelernt.",
+          "data": {
+            "devices": "Zu entfernende Geräte"
+          }
+        },
+        "rename": {
+          "title": "Fernbedienung umbenennen",
+          "data": {
+            "name": "Name"
+          }
+        },
+        "destination": {
+          "title": "Welche Fernbedienung?",
+          "description": "Code {code}, Taste {button}. Fernbedienungen, die diesen Code bereits nutzen: {detected}. Lass den Namen leer, um eine neue Fernbedienung „{default}“ zu nennen.",
+          "data": {
+            "remote": "Gerät hinzufügen zu",
+            "name": "Name der neuen Fernbedienung"
           }
         },
         "heard": {
@@ -87,9 +140,9 @@
         },
         "details": {
           "title": "Einstellungen",
-          "description": "Fernbedienung {remote}, Taste {button}. ON und OFF werden automatisch abgeleitet. Bereits verwendet von: {used_by}",
+          "description": "Fernbedienung {remote} · Code {code} · Taste {button}. ON und OFF werden automatisch abgeleitet. Bereits verwendet von: {used_by}",
           "data": {
-            "name": "Name",
+            "name": "Name (leer: Name der Fernbedienung und Taste)",
             "repeats": "Frames pro Befehl",
             "transmitter": "Sender (leer: automatisch)",
             "travel_up": "Dauer zum Öffnen",
@@ -131,29 +184,8 @@
       },
       "abort": {
         "reconfigure_successful": "Gespeichert",
+        "device_added": "Gerät zu „{remote}“ hinzugefügt.",
         "not_loaded": "Die Integration läuft nicht"
-      }
-    },
-    "remote": {
-      "entry_type": "Virtuelle Fernbedienung",
-      "initiate_flow": {
-        "user": "Virtuelle Fernbedienung hinzufügen"
-      },
-      "step": {
-        "user": {
-          "title": "Neue virtuelle Fernbedienung",
-          "description": "Lass die ID leer, um eine zu erzeugen. Gib eine alte ID ein, um sie wiederherzustellen.",
-          "data": {
-            "name": "Name",
-            "remote_id": "ID"
-          }
-        }
-      },
-      "error": {
-        "invalid_remote_id": "Zahl von 0 bis 67108863"
-      },
-      "create_entry": {
-        "default": "Du kannst dieser Fernbedienung jetzt Geräte hinzufügen: Wähle „Gerät hinzufügen“ und dann „Virtuelle Fernbedienung (Fernbedienung verloren)“."
       }
     }
   },
@@ -161,6 +193,11 @@
     "virtual_remote": {
       "options": {
         "new": "Neue Fernbedienung erstellen…"
+      }
+    },
+    "remote_target": {
+      "options": {
+        "new": "Eine neue Fernbedienung"
       }
     },
     "device_type": {
@@ -179,6 +216,13 @@
       "options": {
         "learn": "Fernbedienung drücken (empfohlen)",
         "virtual": "Virtuelle Fernbedienung (Fernbedienung verloren)",
+        "manual": "Code eingeben"
+      }
+    },
+    "method_add": {
+      "options": {
+        "learn": "Taste der Fernbedienung drücken (empfohlen)",
+        "button": "Eine Taste dieser Fernbedienung wählen",
         "manual": "Code eingeben"
       }
     },
@@ -325,7 +369,7 @@
     },
     "export": {
       "name": "Codes exportieren",
-      "description": "Gibt alle Geräte und IDs zurück, um eine Sicherung aufzubewahren."
+      "description": "Gibt alle Fernbedienungen mit ihren Geräten zurück, als Sicherung."
     }
   },
   "exceptions": {
