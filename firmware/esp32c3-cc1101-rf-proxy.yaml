@@ -1,10 +1,19 @@
-# Generic 433.92 MHz radio for Home Assistant: ESP32-C3 Super Mini + CC1101.
-# CC1101 wiring: GND->G, VCC->3V3 (never 5V), GDO0->GPIO1, CSN->GPIO7,
-# SCK->GPIO4, MOSI->GPIO6, MISO->GPIO5, GDO2->GPIO0.
+# 433.92 MHz radio for Home Assistant: ESP32-C3 Super Mini + CC1101 module.
+# Wiring and step-by-step instructions: see "Build the radio" in the README.
+#
+#   CC1101 pin   1 GND  2 VCC  3 GDO0  4 CSN  5 SCK  6 MOSI  7 MISO  8 GDO2
+#   ESP32-C3     G      3.3    GPIO1   GPIO7  GPIO4  GPIO6   GPIO5   GPIO0
+#
+# Power the CC1101 from 3.3 V only, never 5 V.
+# Needs ESPHome 2026.11 or newer and the secrets listed in secrets.yaml.example.
 
-esphome:
+substitutions:
   name: rf-bridge
   friendly_name: RF Bridge
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
   includes:
     - <esp_rom_gpio.h>
     - <soc/gpio_sig_map.h>
