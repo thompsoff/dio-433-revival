@@ -66,17 +66,23 @@
         },
         "virtual": {
           "title": "Virtuele afstandsbediening",
-          "description": "Home Assistant gebruikt een eigen code, die je daarna aan de ontvanger leert. ＋ maakt een nieuwe code.",
+          "description": "Home Assistant gebruikt een eigen code, die je daarna aan de ontvanger leert. Maak een virtuele afstandsbediening of gebruik een bestaande.",
           "data": {
             "remote": "Virtuele afstandsbediening",
-            "button": "Knop"
+            "button": "Knopnummer (1 tot 16)"
+          },
+          "data_description": {
+            "button": "Een afstandsbediening heeft 16 knoppen, elk met een eigen ON en OFF. Geef elk apparaat een eigen nummer: apparaten met hetzelfde nummer reageren samen."
           }
         },
         "manual": {
           "title": "De code invoeren",
           "data": {
             "remote_id": "ID van de afstandsbediening (decimaal of 0x…)",
-            "button": "Knop"
+            "button": "Knopnummer (1 tot 16)"
+          },
+          "data_description": {
+            "button": "Welk ON/OFF-paar van de afstandsbediening gebruikt wordt. Het eerste is 1."
           }
         },
         "details": {
@@ -145,10 +151,18 @@
       },
       "error": {
         "invalid_remote_id": "Getal van 0 tot 67108863"
+      },
+      "create_entry": {
+        "default": "Je kunt nu apparaten aan deze afstandsbediening toevoegen: kies “Apparaat toevoegen” en daarna “Virtuele afstandsbediening (afstandsbediening kwijt)”."
       }
     }
   },
   "selector": {
+    "virtual_remote": {
+      "options": {
+        "new": "Een nieuwe afstandsbediening maken…"
+      }
+    },
     "device_type": {
       "options": {
         "switch": "Stopcontact / schakelaar",

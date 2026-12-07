@@ -66,17 +66,23 @@
         },
         "virtual": {
           "title": "Comando virtual",
-          "description": "O Home Assistant usará o seu próprio código, que depois ensinará ao recetor. ＋ cria um novo código.",
+          "description": "O Home Assistant usará o seu próprio código, que depois ensinará ao recetor. Crie um comando virtual ou reutilize um existente.",
           "data": {
             "remote": "Comando virtual",
-            "button": "Botão"
+            "button": "Número do botão (1 a 16)"
+          },
+          "data_description": {
+            "button": "Um comando tem 16 botões, cada um com o seu ON e OFF. Dê a cada dispositivo o seu próprio número: os que partilham um número reagem em conjunto."
           }
         },
         "manual": {
           "title": "Introduzir o código",
           "data": {
             "remote_id": "Identificador do comando (decimal ou 0x…)",
-            "button": "Botão"
+            "button": "Número do botão (1 a 16)"
+          },
+          "data_description": {
+            "button": "Qual o par ON/OFF do comando a utilizar. O primeiro é o 1."
           }
         },
         "details": {
@@ -145,10 +151,18 @@
       },
       "error": {
         "invalid_remote_id": "Número de 0 a 67108863"
+      },
+      "create_entry": {
+        "default": "Já pode adicionar dispositivos a este comando: escolha «Adicionar um dispositivo» e depois «Comando virtual (comando perdido)»."
       }
     }
   },
   "selector": {
+    "virtual_remote": {
+      "options": {
+        "new": "Criar um novo comando…"
+      }
+    },
     "device_type": {
       "options": {
         "switch": "Tomada / interruptor",

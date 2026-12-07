@@ -66,17 +66,23 @@
         },
         "virtual": {
           "title": "Télécommande virtuelle",
-          "description": "Home Assistant utilisera son propre code, que vous apprendrez ensuite au récepteur. ＋ crée un nouveau code.",
+          "description": "Home Assistant utilisera son propre code, que vous apprendrez ensuite au récepteur. Créez une télécommande virtuelle ou reprenez-en une.",
           "data": {
             "remote": "Télécommande virtuelle",
-            "button": "Bouton"
+            "button": "Numéro de bouton (1 à 16)"
+          },
+          "data_description": {
+            "button": "Une télécommande a 16 boutons, chacun avec son ON et son OFF. Donnez à chaque appareil son propre numéro : les appareils qui partagent un numéro réagissent ensemble."
           }
         },
         "manual": {
           "title": "Saisir le code",
           "data": {
             "remote_id": "Identifiant de télécommande (décimal ou 0x…)",
-            "button": "Bouton"
+            "button": "Numéro de bouton (1 à 16)"
+          },
+          "data_description": {
+            "button": "La paire ON/OFF de la télécommande à utiliser. La première porte le numéro 1."
           }
         },
         "details": {
@@ -145,10 +151,18 @@
       },
       "error": {
         "invalid_remote_id": "Nombre de 0 à 67108863"
+      },
+      "create_entry": {
+        "default": "Vous pouvez à présent ajouter un appareil à cette télécommande : choisissez « Ajouter un appareil », puis « Télécommande virtuelle (télécommande perdue) »."
       }
     }
   },
   "selector": {
+    "virtual_remote": {
+      "options": {
+        "new": "Créer une nouvelle télécommande…"
+      }
+    },
     "device_type": {
       "options": {
         "switch": "Prise / interrupteur",

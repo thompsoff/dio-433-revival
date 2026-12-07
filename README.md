@@ -162,7 +162,8 @@ On the integration page, click **Add a device**, choose the device type, then ho
 - **Press its remote (recommended).** The integration listens for 30 seconds. Press a button of the
   remote once, ON or OFF, close to the radio: ON and OFF are both deduced from one press. If several
   signals are heard, pick yours from the list (the most frequent one is usually right).
-- **Virtual remote (lost remote).** Home Assistant uses a code of its own. Put the receiver in
+- **Virtual remote (lost remote).** Home Assistant uses a code of its own: create a new virtual
+  remote (saved under the device's name) or reuse one, and pick a button number. Put the receiver in
   learning mode (its learn button, or unplug it and plug it back in; see its manual) and click
   **Send the pairing code** within a few seconds.
 - **Type the code.** Enter a remote id (0 to 67108863, decimal or `0x…` hexadecimal) and a button

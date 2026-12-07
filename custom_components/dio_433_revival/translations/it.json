@@ -66,17 +66,23 @@
         },
         "virtual": {
           "title": "Telecomando virtuale",
-          "description": "Home Assistant userà un proprio codice, che poi insegnerai al ricevitore. ＋ crea un nuovo codice.",
+          "description": "Home Assistant userà un proprio codice, che poi insegnerai al ricevitore. Crea un telecomando virtuale o riutilizzane uno.",
           "data": {
             "remote": "Telecomando virtuale",
-            "button": "Tasto"
+            "button": "Numero del tasto (da 1 a 16)"
+          },
+          "data_description": {
+            "button": "Un telecomando ha 16 tasti, ognuno con il proprio ON e OFF. Assegna a ogni dispositivo un numero diverso: quelli con lo stesso numero reagiscono insieme."
           }
         },
         "manual": {
           "title": "Inserisci il codice",
           "data": {
             "remote_id": "ID del telecomando (decimale o 0x…)",
-            "button": "Tasto"
+            "button": "Numero del tasto (da 1 a 16)"
+          },
+          "data_description": {
+            "button": "Quale coppia ON/OFF del telecomando usare. La prima è la 1."
           }
         },
         "details": {
@@ -145,10 +151,18 @@
       },
       "error": {
         "invalid_remote_id": "Numero da 0 a 67108863"
+      },
+      "create_entry": {
+        "default": "Ora puoi aggiungere dispositivi a questo telecomando: scegli «Aggiungi un dispositivo», poi «Telecomando virtuale (telecomando smarrito)»."
       }
     }
   },
   "selector": {
+    "virtual_remote": {
+      "options": {
+        "new": "Crea un nuovo telecomando…"
+      }
+    },
     "device_type": {
       "options": {
         "switch": "Presa / interruttore",

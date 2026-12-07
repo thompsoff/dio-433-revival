@@ -51,6 +51,7 @@ def texts(language: str) -> dict:
             "receivers": t("Receivers (needed to learn remotes)", "Récepteurs (nécessaires pour apprendre les télécommandes)"),
         },
     }
+    button_number = t("Button number (1 to 16)", "Numéro de bouton (1 à 16)")
     device_steps = {
         "user": {
             "title": t("Add a device", "Ajouter un appareil"),
@@ -82,14 +83,22 @@ def texts(language: str) -> dict:
         "virtual": {
             "title": t("Virtual remote", "Télécommande virtuelle"),
             "description": t(
-                "Home Assistant will use its own code. You will then teach it to the receiver. ＋ creates a new code.",
-                "Home Assistant utilisera son propre code, que vous apprendrez ensuite au récepteur. ＋ crée un nouveau code.",
+                "Home Assistant will use its own code, which you will then teach to the receiver. Create a new virtual remote or reuse one.",
+                "Home Assistant utilisera son propre code, que vous apprendrez ensuite au récepteur. Créez une télécommande virtuelle ou reprenez-en une.",
             ),
-            "data": {"remote": t("Virtual remote", "Télécommande virtuelle"), "button": t("Button", "Bouton")},
+            "data": {"remote": t("Virtual remote", "Télécommande virtuelle"), "button": button_number},
+            "data_description": {"button": t(
+                "A remote has 16 buttons, each with its own ON and OFF. Give each device its own number: devices sharing a number react together.",
+                "Une télécommande a 16 boutons, chacun avec son ON et son OFF. Donnez à chaque appareil son propre numéro : les appareils qui partagent un numéro réagissent ensemble.",
+            )},
         },
         "manual": {
             "title": t("Type the code", "Saisir le code"),
-            "data": {"remote_id": t("Remote id (decimal or 0x…)", "Identifiant de télécommande (décimal ou 0x…)"), "button": t("Button", "Bouton")},
+            "data": {"remote_id": t("Remote id (decimal or 0x…)", "Identifiant de télécommande (décimal ou 0x…)"), "button": button_number},
+            "data_description": {"button": t(
+                "Which ON/OFF pair of the remote to use. The first one is 1.",
+                "La paire ON/OFF de la télécommande à utiliser. La première porte le numéro 1.",
+            )},
         },
         "details": {
             "title": t("Settings", "Réglages"),
@@ -192,9 +201,14 @@ def texts(language: str) -> dict:
                     }
                 },
                 "error": {"invalid_remote_id": t("Number from 0 to 67108863", "Nombre de 0 à 67108863")},
+                "create_entry": {"default": t(
+                    "You can now add devices to this remote: choose “Add a device”, then “Virtual remote (lost remote)”.",
+                    "Vous pouvez à présent ajouter un appareil à cette télécommande : choisissez « Ajouter un appareil », puis « Télécommande virtuelle (télécommande perdue) ».",
+                )},
             },
         },
         "selector": {
+            "virtual_remote": {"options": {"new": t("Create a new virtual remote…", "Créer une nouvelle télécommande…")}},
             "device_type": {"options": {
                 "switch": t("Plug / switch", "Prise / interrupteur"),
                 "light": t("Light", "Lampe"),

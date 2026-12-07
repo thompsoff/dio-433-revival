@@ -66,17 +66,23 @@
         },
         "virtual": {
           "title": "Virtuelle Fernbedienung",
-          "description": "Home Assistant verwendet einen eigenen Code, den du danach am Empfänger anlernst. ＋ erzeugt einen neuen Code.",
+          "description": "Home Assistant verwendet einen eigenen Code, den du danach am Empfänger anlernst. Erstelle eine virtuelle Fernbedienung oder verwende eine vorhandene.",
           "data": {
             "remote": "Virtuelle Fernbedienung",
-            "button": "Taste"
+            "button": "Tastennummer (1 bis 16)"
+          },
+          "data_description": {
+            "button": "Eine Fernbedienung hat 16 Tasten, jede mit eigenem ON und OFF. Gib jedem Gerät eine eigene Nummer: Geräte mit derselben Nummer reagieren gemeinsam."
           }
         },
         "manual": {
           "title": "Code eingeben",
           "data": {
             "remote_id": "Fernbedienungs-ID (dezimal oder 0x…)",
-            "button": "Taste"
+            "button": "Tastennummer (1 bis 16)"
+          },
+          "data_description": {
+            "button": "Welches ON/OFF-Tastenpaar der Fernbedienung verwendet wird. Das erste ist 1."
           }
         },
         "details": {
@@ -145,10 +151,18 @@
       },
       "error": {
         "invalid_remote_id": "Zahl von 0 bis 67108863"
+      },
+      "create_entry": {
+        "default": "Du kannst dieser Fernbedienung jetzt Geräte hinzufügen: Wähle „Gerät hinzufügen“ und dann „Virtuelle Fernbedienung (Fernbedienung verloren)“."
       }
     }
   },
   "selector": {
+    "virtual_remote": {
+      "options": {
+        "new": "Neue Fernbedienung erstellen…"
+      }
+    },
     "device_type": {
       "options": {
         "switch": "Steckdose / Schalter",

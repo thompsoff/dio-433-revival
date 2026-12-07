@@ -66,17 +66,23 @@
         },
         "virtual": {
           "title": "Virtual remote",
-          "description": "Home Assistant will use its own code. You will then teach it to the receiver. ＋ creates a new code.",
+          "description": "Home Assistant will use its own code, which you will then teach to the receiver. Create a new virtual remote or reuse one.",
           "data": {
             "remote": "Virtual remote",
-            "button": "Button"
+            "button": "Button number (1 to 16)"
+          },
+          "data_description": {
+            "button": "A remote has 16 buttons, each with its own ON and OFF. Give each device its own number: devices sharing a number react together."
           }
         },
         "manual": {
           "title": "Type the code",
           "data": {
             "remote_id": "Remote id (decimal or 0x…)",
-            "button": "Button"
+            "button": "Button number (1 to 16)"
+          },
+          "data_description": {
+            "button": "Which ON/OFF pair of the remote to use. The first one is 1."
           }
         },
         "details": {
@@ -145,10 +151,18 @@
       },
       "error": {
         "invalid_remote_id": "Number from 0 to 67108863"
+      },
+      "create_entry": {
+        "default": "You can now add devices to this remote: choose “Add a device”, then “Virtual remote (lost remote)”."
       }
     }
   },
   "selector": {
+    "virtual_remote": {
+      "options": {
+        "new": "Create a new virtual remote…"
+      }
+    },
     "device_type": {
       "options": {
         "switch": "Plug / switch",

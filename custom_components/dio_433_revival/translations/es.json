@@ -66,17 +66,23 @@
         },
         "virtual": {
           "title": "Mando virtual",
-          "description": "Home Assistant usará su propio código, que después enseñarás al receptor. ＋ crea un código nuevo.",
+          "description": "Home Assistant usará su propio código, que después enseñarás al receptor. Crea un mando virtual o reutiliza uno.",
           "data": {
             "remote": "Mando virtual",
-            "button": "Botón"
+            "button": "Número de botón (1 a 16)"
+          },
+          "data_description": {
+            "button": "Un mando tiene 16 botones, cada uno con su ON y su OFF. Da a cada dispositivo su propio número: los que comparten número reaccionan a la vez."
           }
         },
         "manual": {
           "title": "Escribir el código",
           "data": {
             "remote_id": "Identificador del mando (decimal o 0x…)",
-            "button": "Botón"
+            "button": "Número de botón (1 a 16)"
+          },
+          "data_description": {
+            "button": "Qué par ON/OFF del mando usar. El primero es el 1."
           }
         },
         "details": {
@@ -145,10 +151,18 @@
       },
       "error": {
         "invalid_remote_id": "Número de 0 a 67108863"
+      },
+      "create_entry": {
+        "default": "Ya puedes añadir dispositivos a este mando: elige «Añadir un dispositivo» y después «Mando virtual (mando perdido)»."
       }
     }
   },
   "selector": {
+    "virtual_remote": {
+      "options": {
+        "new": "Crear un mando nuevo…"
+      }
+    },
     "device_type": {
       "options": {
         "switch": "Enchufe / interruptor",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from types import MappingProxyType
 from typing import Any
 
 import voluptuous as vol
@@ -17,6 +18,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
+    ConfigSubentry,
     ConfigSubentryFlow,
     SubentryFlowResult,
 )
@@ -154,6 +156,7 @@ class DeviceFlow(ConfigSubentryFlow):
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._title = ""
+        self._new_remote = False
         self._counts: dict[Frame, int] = {}
         self._task: asyncio.Task | None = None
 
@@ -274,6 +277,7 @@ class DeviceFlow(ConfigSubentryFlow):
         self._data[CONF_REMOTE_ID] = remote_id
         self._data[CONF_UNIT] = unit
         self._data[CONF_VIRTUAL] = virtual
+        self._new_remote = False
 
     async def async_step_pick(
         self, user_input: dict[str, Any] | None = None
@@ -316,11 +320,13 @@ class DeviceFlow(ConfigSubentryFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             unit = int(user_input["button"]) - 1
-            if user_input["remote"] == NEW_REMOTE:
+            new = user_input["remote"] == NEW_REMOTE
+            if new:
                 remote_id = generate_remote_id(self._hub.known_remote_ids())
             else:
                 remote_id = remotes[user_input["remote"]][1]
             self._set_address(remote_id, unit, virtual=True)
+            self._new_remote = new
             return await self.async_step_details()
         options = [selector.SelectOptionDict(value=NEW_REMOTE, label="＋")]
         options += [
@@ -332,7 +338,9 @@ class DeviceFlow(ConfigSubentryFlow):
             errors=errors,
             data_schema=vol.Schema(
                 {
-                    vol.Required("remote", default=options[-1]["value"]): _select(options),
+                    vol.Required("remote", default=options[-1]["value"]): _select(
+                        options, "virtual_remote"
+                    ),
                     vol.Required("button", default=1): _number(1, 16),
                 }
             ),
@@ -499,6 +507,17 @@ class DeviceFlow(ConfigSubentryFlow):
                 self._get_reconfigure_subentry(),
                 title=self._title,
                 data=self._data,
+            )
+        if self._new_remote:
+            # Keep the remote, named after its first device, so others can use it
+            self.hass.config_entries.async_add_subentry(
+                self._get_entry(),
+                ConfigSubentry(
+                    data=MappingProxyType({CONF_REMOTE_ID: self._data[CONF_REMOTE_ID]}),
+                    subentry_type=SUBENTRY_REMOTE,
+                    title=self._title,
+                    unique_id=None,
+                ),
             )
         return self.async_create_entry(title=self._title, data=self._data)
 
