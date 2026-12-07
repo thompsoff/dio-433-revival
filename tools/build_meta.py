@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from more_languages import LANGUAGES, TEXTS
+
 ROOT = Path(__file__).parents[1]
 PKG = ROOT / "custom_components" / "dio_433_revival"
 REPO = "https://github.com/thompsoff/dio-433-revival"
@@ -32,9 +34,11 @@ write(PKG / "manifest.json", {
 write(ROOT / "hacs.json", {"name": "DiO 433 Revival", "homeassistant": "2026.12.0"})
 
 
-def texts(fr: bool) -> dict:
+def texts(language: str) -> dict:
     def t(english: str, french: str) -> str:
-        return french if fr else english
+        if language in LANGUAGES:
+            return TEXTS[english][LANGUAGES.index(language)]
+        return french if language == "fr" else english
 
     radios = {
         "title": t("Radios", "Radios"),
@@ -257,8 +261,8 @@ def texts(fr: bool) -> dict:
     }
 
 
-write(PKG / "translations" / "en.json", texts(False))
-write(PKG / "translations" / "fr.json", texts(True))
+for language in ("en", "fr", *LANGUAGES):
+    write(PKG / "translations" / f"{language}.json", texts(language))
 write(PKG / "icons.json", {
     "services": {
         "send": {"service": "mdi:radio-tower"},

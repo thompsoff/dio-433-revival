@@ -1,0 +1,331 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radio's",
+        "description": "Kies de 433 MHz-radio's die je wilt gebruiken. Werkt met zelflerende apparaten van KAKU, Nexa en Chacon DiO.",
+        "data": {
+          "transmitters": "Zenders",
+          "receivers": "Ontvangers (nodig om afstandsbedieningen te leren)"
+        }
+      },
+      "reconfigure": {
+        "title": "Radio's",
+        "description": "Kies de 433 MHz-radio's die je wilt gebruiken. Werkt met zelflerende apparaten van KAKU, Nexa en Chacon DiO.",
+        "data": {
+          "transmitters": "Zenders",
+          "receivers": "Ontvangers (nodig om afstandsbedieningen te leren)"
+        }
+      }
+    },
+    "error": {
+      "required": "Verplicht"
+    },
+    "abort": {
+      "no_transmitter": "Geen radio op 433,92 MHz gevonden. Voeg eerst een ESPHome-apparaat met ir_rf_proxy toe.",
+      "reconfigure_successful": "Opgeslagen",
+      "single_instance_allowed": "Al geconfigureerd"
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Apparaat",
+      "initiate_flow": {
+        "user": "Apparaat toevoegen",
+        "reconfigure": "Wijzigen"
+      },
+      "step": {
+        "user": {
+          "title": "Apparaat toevoegen",
+          "data": {
+            "type": "Soort apparaat",
+            "method": "Hoe de code gevonden wordt"
+          }
+        },
+        "reconfigure": {
+          "title": "Dit apparaat wijzigen",
+          "menu_options": {
+            "details": "Naam en instellingen wijzigen",
+            "listen": "De knop van de afstandsbediening opnieuw leren"
+          }
+        },
+        "heard": {
+          "title": "Niets ontvangen",
+          "description": "Er is geen zelflerend signaal ontvangen. Controleer de batterij van de afstandsbediening, ga dichter bij de radio staan en druk tijdens het luisteren op de knop. Andere 433 MHz-protocollen worden niet ondersteund.",
+          "menu_options": {
+            "listen": "Opnieuw luisteren",
+            "manual": "De code invoeren"
+          }
+        },
+        "pick": {
+          "title": "Meerdere signalen ontvangen",
+          "description": "Kies je knop (afstandsbediening · knop · aantal frames). Het vaakst ontvangen signaal is meestal het juiste.",
+          "data": {
+            "signal": "Signaal"
+          }
+        },
+        "virtual": {
+          "title": "Virtuele afstandsbediening",
+          "description": "Home Assistant gebruikt een eigen code, die je daarna aan de ontvanger leert. ＋ maakt een nieuwe code.",
+          "data": {
+            "remote": "Virtuele afstandsbediening",
+            "button": "Knop"
+          }
+        },
+        "manual": {
+          "title": "De code invoeren",
+          "data": {
+            "remote_id": "ID van de afstandsbediening (decimaal of 0x…)",
+            "button": "Knop"
+          }
+        },
+        "details": {
+          "title": "Instellingen",
+          "description": "Afstandsbediening {remote}, knop {button}. ON en OFF worden automatisch afgeleid. Al in gebruik door: {used_by}",
+          "data": {
+            "name": "Naam",
+            "repeats": "Frames per commando",
+            "transmitter": "Zender (leeg: automatisch)",
+            "travel_up": "Tijd om te openen",
+            "travel_down": "Tijd om te sluiten",
+            "invert": "OFF opent (omgekeerde bedrading)",
+            "mode_on": "Stand bij ON",
+            "mode_off": "Stand bij OFF",
+            "sensor_class": "Soort detector",
+            "auto_off": "Terug naar rust na (0: wachten op OFF)"
+          }
+        },
+        "pair": {
+          "title": "De ontvanger koppelen",
+          "description": "Zet de ontvanger in de leerstand (met de leerknop, of door de stekker uit en weer in het stopcontact te steken — zie de handleiding) en verzend de code binnen enkele seconden.",
+          "menu_options": {
+            "pair_send": "De koppelcode verzenden",
+            "test": "Overslaan"
+          }
+        },
+        "test": {
+          "title": "{name} testen",
+          "description": "Deze knoppen bedienen het apparaat echt. Controleer of het reageert en sla dan op.",
+          "menu_options": {
+            "test_on": "ON verzenden",
+            "test_off": "OFF verzenden",
+            "save": "Het werkt: opslaan",
+            "pair": "Opnieuw koppelen",
+            "listen": "Opnieuw luisteren"
+          }
+        }
+      },
+      "progress": {
+        "listening": "Druk nu op de knop van je afstandsbediening (ON of OFF), dicht bij de radio. Er wordt 30 seconden geluisterd…"
+      },
+      "error": {
+        "required": "Verplicht",
+        "invalid_remote_id": "Getal van 0 tot 67108863",
+        "same_mode": "Kies twee verschillende standen"
+      },
+      "abort": {
+        "reconfigure_successful": "Opgeslagen",
+        "not_loaded": "De integratie is niet actief"
+      }
+    },
+    "remote": {
+      "entry_type": "Virtuele afstandsbediening",
+      "initiate_flow": {
+        "user": "Virtuele afstandsbediening toevoegen"
+      },
+      "step": {
+        "user": {
+          "title": "Nieuwe virtuele afstandsbediening",
+          "description": "Laat het ID leeg om er een te maken. Voer een oud ID in om het te herstellen.",
+          "data": {
+            "name": "Naam",
+            "remote_id": "ID"
+          }
+        }
+      },
+      "error": {
+        "invalid_remote_id": "Getal van 0 tot 67108863"
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "switch": "Stopcontact / schakelaar",
+        "light": "Lamp",
+        "dimmer": "Dimbare lamp",
+        "cover": "Rolluik",
+        "heater": "Verwarming (pilootdraad)",
+        "group": "Alle apparaten van een afstandsbediening (G-knop)",
+        "remote": "Afstandsbediening om automatiseringen te starten",
+        "sensor": "Detector / deurcontact"
+      }
+    },
+    "method": {
+      "options": {
+        "learn": "Op de afstandsbediening drukken (aanbevolen)",
+        "virtual": "Virtuele afstandsbediening (afstandsbediening kwijt)",
+        "manual": "De code invoeren"
+      }
+    },
+    "heater_mode": {
+      "options": {
+        "comfort": "Comfort",
+        "eco": "Eco",
+        "frost_protection": "Vorstbeveiliging",
+        "off": "Uit"
+      }
+    },
+    "sensor_class": {
+      "options": {
+        "motion": "Beweging",
+        "door": "Deur",
+        "window": "Raam",
+        "occupancy": "Aanwezigheid / deurbel"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "heating_mode": {
+        "name": "Verwarmingsstand",
+        "state": {
+          "comfort": "Comfort",
+          "eco": "Eco",
+          "frost_protection": "Vorstbeveiliging",
+          "off": "Uit"
+        }
+      }
+    },
+    "button": {
+      "pair": {
+        "name": "Koppelen (verzendt ON)"
+      },
+      "unpair": {
+        "name": "Ontkoppelen (verzendt OFF)"
+      }
+    },
+    "event": {
+      "remote": {
+        "name": "Knop",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button_1_on": "Knop 1 ON",
+              "button_2_on": "Knop 2 ON",
+              "button_3_on": "Knop 3 ON",
+              "button_4_on": "Knop 4 ON",
+              "button_5_on": "Knop 5 ON",
+              "button_6_on": "Knop 6 ON",
+              "button_7_on": "Knop 7 ON",
+              "button_8_on": "Knop 8 ON",
+              "button_9_on": "Knop 9 ON",
+              "button_10_on": "Knop 10 ON",
+              "button_11_on": "Knop 11 ON",
+              "button_12_on": "Knop 12 ON",
+              "button_13_on": "Knop 13 ON",
+              "button_14_on": "Knop 14 ON",
+              "button_15_on": "Knop 15 ON",
+              "button_16_on": "Knop 16 ON",
+              "group_on": "Alle ON",
+              "button_1_off": "Knop 1 OFF",
+              "button_2_off": "Knop 2 OFF",
+              "button_3_off": "Knop 3 OFF",
+              "button_4_off": "Knop 4 OFF",
+              "button_5_off": "Knop 5 OFF",
+              "button_6_off": "Knop 6 OFF",
+              "button_7_off": "Knop 7 OFF",
+              "button_8_off": "Knop 8 OFF",
+              "button_9_off": "Knop 9 OFF",
+              "button_10_off": "Knop 10 OFF",
+              "button_11_off": "Knop 11 OFF",
+              "button_12_off": "Knop 12 OFF",
+              "button_13_off": "Knop 13 OFF",
+              "button_14_off": "Knop 14 OFF",
+              "button_15_off": "Knop 15 OFF",
+              "button_16_off": "Knop 16 OFF",
+              "group_off": "Alle OFF",
+              "button_1_dim": "Knop 1 dimmen",
+              "button_2_dim": "Knop 2 dimmen",
+              "button_3_dim": "Knop 3 dimmen",
+              "button_4_dim": "Knop 4 dimmen",
+              "button_5_dim": "Knop 5 dimmen",
+              "button_6_dim": "Knop 6 dimmen",
+              "button_7_dim": "Knop 7 dimmen",
+              "button_8_dim": "Knop 8 dimmen",
+              "button_9_dim": "Knop 9 dimmen",
+              "button_10_dim": "Knop 10 dimmen",
+              "button_11_dim": "Knop 11 dimmen",
+              "button_12_dim": "Knop 12 dimmen",
+              "button_13_dim": "Knop 13 dimmen",
+              "button_14_dim": "Knop 14 dimmen",
+              "button_15_dim": "Knop 15 dimmen",
+              "button_16_dim": "Knop 16 dimmen",
+              "group_dim": "Alle dimmen"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Commando verzenden",
+      "description": "Verzendt een zelflerend commando.",
+      "fields": {
+        "remote_id": {
+          "name": "ID",
+          "description": "Decimaal of 0x…"
+        },
+        "button": {
+          "name": "Knop",
+          "description": "1-16"
+        },
+        "command": {
+          "name": "Commando",
+          "description": "on, off, dim"
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Voor dim, in %"
+        },
+        "group": {
+          "name": "Groep",
+          "description": "Alle knoppen"
+        },
+        "repeats": {
+          "name": "Frames",
+          "description": "1-15"
+        }
+      }
+    },
+    "listen": {
+      "name": "Luisteren",
+      "description": "Geeft de ontvangen signalen terug.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "Seconden"
+        }
+      }
+    },
+    "export": {
+      "name": "Codes exporteren",
+      "description": "Geeft alle apparaten en ID's terug, om een reservekopie te bewaren."
+    }
+  },
+  "exceptions": {
+    "no_transmitter": {
+      "message": "Geen radiozender beschikbaar"
+    },
+    "rate_limited": {
+      "message": "Te veel radiocommando's in één uur"
+    },
+    "not_loaded": {
+      "message": "DiO 433 Revival is niet ingesteld"
+    },
+    "invalid_remote_id": {
+      "message": "Ongeldig ID van de afstandsbediening"
+    }
+  }
+}

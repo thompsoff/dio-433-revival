@@ -1,0 +1,331 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radio",
+        "description": "Scegli le radio a 433 MHz da usare. Funziona con i dispositivi ad autoapprendimento KAKU, Nexa e Chacon DiO.",
+        "data": {
+          "transmitters": "Trasmettitori",
+          "receivers": "Ricevitori (necessari per apprendere i telecomandi)"
+        }
+      },
+      "reconfigure": {
+        "title": "Radio",
+        "description": "Scegli le radio a 433 MHz da usare. Funziona con i dispositivi ad autoapprendimento KAKU, Nexa e Chacon DiO.",
+        "data": {
+          "transmitters": "Trasmettitori",
+          "receivers": "Ricevitori (necessari per apprendere i telecomandi)"
+        }
+      }
+    },
+    "error": {
+      "required": "Obbligatorio"
+    },
+    "abort": {
+      "no_transmitter": "Nessuna radio a 433,92 MHz trovata. Aggiungi prima un dispositivo ESPHome con ir_rf_proxy.",
+      "reconfigure_successful": "Salvato",
+      "single_instance_allowed": "Già configurato"
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Dispositivo",
+      "initiate_flow": {
+        "user": "Aggiungi un dispositivo",
+        "reconfigure": "Modifica"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi un dispositivo",
+          "data": {
+            "type": "Tipo di dispositivo",
+            "method": "Come trovare il codice"
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica questo dispositivo",
+          "menu_options": {
+            "details": "Modifica nome e impostazioni",
+            "listen": "Apprendi di nuovo il tasto del telecomando"
+          }
+        },
+        "heard": {
+          "title": "Nessun segnale ricevuto",
+          "description": "Non è stato ricevuto alcun segnale ad autoapprendimento. Controlla la batteria del telecomando, avvicinati alla radio e premi il tasto durante l'ascolto. Gli altri protocolli a 433 MHz non sono supportati.",
+          "menu_options": {
+            "listen": "Ascolta di nuovo",
+            "manual": "Inserisci il codice"
+          }
+        },
+        "pick": {
+          "title": "Ricevuti più segnali",
+          "description": "Scegli il tuo tasto (telecomando · tasto · numero di trame). Il più frequente è di solito quello giusto.",
+          "data": {
+            "signal": "Segnale"
+          }
+        },
+        "virtual": {
+          "title": "Telecomando virtuale",
+          "description": "Home Assistant userà un proprio codice, che poi insegnerai al ricevitore. ＋ crea un nuovo codice.",
+          "data": {
+            "remote": "Telecomando virtuale",
+            "button": "Tasto"
+          }
+        },
+        "manual": {
+          "title": "Inserisci il codice",
+          "data": {
+            "remote_id": "ID del telecomando (decimale o 0x…)",
+            "button": "Tasto"
+          }
+        },
+        "details": {
+          "title": "Impostazioni",
+          "description": "Telecomando {remote}, tasto {button}. ON e OFF vengono dedotti automaticamente. Già usato da: {used_by}",
+          "data": {
+            "name": "Nome",
+            "repeats": "Trame per comando",
+            "transmitter": "Trasmettitore (vuoto: automatico)",
+            "travel_up": "Tempo di apertura",
+            "travel_down": "Tempo di chiusura",
+            "invert": "OFF apre (cablaggio invertito)",
+            "mode_on": "Modalità attivata con ON",
+            "mode_off": "Modalità attivata con OFF",
+            "sensor_class": "Tipo di rilevatore",
+            "auto_off": "Torna a riposo dopo (0: attendi OFF)"
+          }
+        },
+        "pair": {
+          "title": "Associa il ricevitore",
+          "description": "Metti il ricevitore in modalità apprendimento (con il suo tasto, oppure staccando e riattaccando la spina — vedi il manuale), poi invia il codice entro pochi secondi.",
+          "menu_options": {
+            "pair_send": "Invia il codice di associazione",
+            "test": "Salta"
+          }
+        },
+        "test": {
+          "title": "Prova {name}",
+          "description": "Questi pulsanti azionano davvero il dispositivo. Controlla che reagisca, poi salva.",
+          "menu_options": {
+            "test_on": "Invia ON",
+            "test_off": "Invia OFF",
+            "save": "Funziona: salva",
+            "pair": "Associa di nuovo",
+            "listen": "Ascolta di nuovo"
+          }
+        }
+      },
+      "progress": {
+        "listening": "Premi ora il tasto del telecomando (ON o OFF), vicino alla radio. Ascolto per 30 secondi…"
+      },
+      "error": {
+        "required": "Obbligatorio",
+        "invalid_remote_id": "Numero da 0 a 67108863",
+        "same_mode": "Scegli due modalità diverse"
+      },
+      "abort": {
+        "reconfigure_successful": "Salvato",
+        "not_loaded": "L'integrazione non è in esecuzione"
+      }
+    },
+    "remote": {
+      "entry_type": "Telecomando virtuale",
+      "initiate_flow": {
+        "user": "Aggiungi un telecomando virtuale"
+      },
+      "step": {
+        "user": {
+          "title": "Nuovo telecomando virtuale",
+          "description": "Lascia vuoto l'ID per generarne uno. Inserisci un vecchio ID per ripristinarlo.",
+          "data": {
+            "name": "Nome",
+            "remote_id": "ID"
+          }
+        }
+      },
+      "error": {
+        "invalid_remote_id": "Numero da 0 a 67108863"
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "switch": "Presa / interruttore",
+        "light": "Lampada",
+        "dimmer": "Lampada dimmerabile",
+        "cover": "Tapparella",
+        "heater": "Radiatore (filo pilota)",
+        "group": "Tutti i dispositivi di un telecomando (tasto G)",
+        "remote": "Telecomando per avviare automazioni",
+        "sensor": "Rilevatore / contatto porta"
+      }
+    },
+    "method": {
+      "options": {
+        "learn": "Premi il suo telecomando (consigliato)",
+        "virtual": "Telecomando virtuale (telecomando smarrito)",
+        "manual": "Inserisci il codice"
+      }
+    },
+    "heater_mode": {
+      "options": {
+        "comfort": "Comfort",
+        "eco": "Eco",
+        "frost_protection": "Antigelo",
+        "off": "Spento"
+      }
+    },
+    "sensor_class": {
+      "options": {
+        "motion": "Movimento",
+        "door": "Porta",
+        "window": "Finestra",
+        "occupancy": "Presenza / campanello"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "heating_mode": {
+        "name": "Modalità di riscaldamento",
+        "state": {
+          "comfort": "Comfort",
+          "eco": "Eco",
+          "frost_protection": "Antigelo",
+          "off": "Spento"
+        }
+      }
+    },
+    "button": {
+      "pair": {
+        "name": "Associa (invia ON)"
+      },
+      "unpair": {
+        "name": "Dissocia (invia OFF)"
+      }
+    },
+    "event": {
+      "remote": {
+        "name": "Tasto",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button_1_on": "Tasto 1 ON",
+              "button_2_on": "Tasto 2 ON",
+              "button_3_on": "Tasto 3 ON",
+              "button_4_on": "Tasto 4 ON",
+              "button_5_on": "Tasto 5 ON",
+              "button_6_on": "Tasto 6 ON",
+              "button_7_on": "Tasto 7 ON",
+              "button_8_on": "Tasto 8 ON",
+              "button_9_on": "Tasto 9 ON",
+              "button_10_on": "Tasto 10 ON",
+              "button_11_on": "Tasto 11 ON",
+              "button_12_on": "Tasto 12 ON",
+              "button_13_on": "Tasto 13 ON",
+              "button_14_on": "Tasto 14 ON",
+              "button_15_on": "Tasto 15 ON",
+              "button_16_on": "Tasto 16 ON",
+              "group_on": "Gruppo ON",
+              "button_1_off": "Tasto 1 OFF",
+              "button_2_off": "Tasto 2 OFF",
+              "button_3_off": "Tasto 3 OFF",
+              "button_4_off": "Tasto 4 OFF",
+              "button_5_off": "Tasto 5 OFF",
+              "button_6_off": "Tasto 6 OFF",
+              "button_7_off": "Tasto 7 OFF",
+              "button_8_off": "Tasto 8 OFF",
+              "button_9_off": "Tasto 9 OFF",
+              "button_10_off": "Tasto 10 OFF",
+              "button_11_off": "Tasto 11 OFF",
+              "button_12_off": "Tasto 12 OFF",
+              "button_13_off": "Tasto 13 OFF",
+              "button_14_off": "Tasto 14 OFF",
+              "button_15_off": "Tasto 15 OFF",
+              "button_16_off": "Tasto 16 OFF",
+              "group_off": "Gruppo OFF",
+              "button_1_dim": "Tasto 1 regolazione",
+              "button_2_dim": "Tasto 2 regolazione",
+              "button_3_dim": "Tasto 3 regolazione",
+              "button_4_dim": "Tasto 4 regolazione",
+              "button_5_dim": "Tasto 5 regolazione",
+              "button_6_dim": "Tasto 6 regolazione",
+              "button_7_dim": "Tasto 7 regolazione",
+              "button_8_dim": "Tasto 8 regolazione",
+              "button_9_dim": "Tasto 9 regolazione",
+              "button_10_dim": "Tasto 10 regolazione",
+              "button_11_dim": "Tasto 11 regolazione",
+              "button_12_dim": "Tasto 12 regolazione",
+              "button_13_dim": "Tasto 13 regolazione",
+              "button_14_dim": "Tasto 14 regolazione",
+              "button_15_dim": "Tasto 15 regolazione",
+              "button_16_dim": "Tasto 16 regolazione",
+              "group_dim": "Gruppo regolazione"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Invia un comando",
+      "description": "Invia un comando ad autoapprendimento.",
+      "fields": {
+        "remote_id": {
+          "name": "ID",
+          "description": "Decimale o 0x…"
+        },
+        "button": {
+          "name": "Tasto",
+          "description": "1-16"
+        },
+        "command": {
+          "name": "Comando",
+          "description": "on, off, dim"
+        },
+        "level": {
+          "name": "Livello",
+          "description": "Per dim, in %"
+        },
+        "group": {
+          "name": "Gruppo",
+          "description": "Tutti i tasti"
+        },
+        "repeats": {
+          "name": "Trame",
+          "description": "1-15"
+        }
+      }
+    },
+    "listen": {
+      "name": "Ascolta",
+      "description": "Restituisce i segnali ricevuti.",
+      "fields": {
+        "duration": {
+          "name": "Durata",
+          "description": "Secondi"
+        }
+      }
+    },
+    "export": {
+      "name": "Esporta codici",
+      "description": "Restituisce tutti i dispositivi e gli ID, per conservarne una copia."
+    }
+  },
+  "exceptions": {
+    "no_transmitter": {
+      "message": "Nessun trasmettitore radio disponibile"
+    },
+    "rate_limited": {
+      "message": "Troppi comandi radio in un'ora"
+    },
+    "not_loaded": {
+      "message": "DiO 433 Revival non è configurato"
+    },
+    "invalid_remote_id": {
+      "message": "ID del telecomando non valido"
+    }
+  }
+}

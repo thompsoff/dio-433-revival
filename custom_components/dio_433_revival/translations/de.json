@@ -1,0 +1,331 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Funkmodule",
+        "description": "Wähle die zu verwendenden 433-MHz-Funkmodule. Funktioniert mit selbstlernenden Geräten von KAKU, Nexa und Chacon DiO.",
+        "data": {
+          "transmitters": "Sender",
+          "receivers": "Empfänger (zum Anlernen von Fernbedienungen nötig)"
+        }
+      },
+      "reconfigure": {
+        "title": "Funkmodule",
+        "description": "Wähle die zu verwendenden 433-MHz-Funkmodule. Funktioniert mit selbstlernenden Geräten von KAKU, Nexa und Chacon DiO.",
+        "data": {
+          "transmitters": "Sender",
+          "receivers": "Empfänger (zum Anlernen von Fernbedienungen nötig)"
+        }
+      }
+    },
+    "error": {
+      "required": "Erforderlich"
+    },
+    "abort": {
+      "no_transmitter": "Kein 433,92-MHz-Funkmodul gefunden. Füge zuerst ein ESPHome-Gerät mit ir_rf_proxy hinzu.",
+      "reconfigure_successful": "Gespeichert",
+      "single_instance_allowed": "Bereits eingerichtet"
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Gerät",
+      "initiate_flow": {
+        "user": "Gerät hinzufügen",
+        "reconfigure": "Ändern"
+      },
+      "step": {
+        "user": {
+          "title": "Gerät hinzufügen",
+          "data": {
+            "type": "Gerätetyp",
+            "method": "Wie der Code ermittelt wird"
+          }
+        },
+        "reconfigure": {
+          "title": "Dieses Gerät ändern",
+          "menu_options": {
+            "details": "Name und Einstellungen ändern",
+            "listen": "Taste der Fernbedienung neu anlernen"
+          }
+        },
+        "heard": {
+          "title": "Nichts empfangen",
+          "description": "Es wurde kein selbstlernendes Signal empfangen. Prüfe die Batterie der Fernbedienung, geh näher an das Funkmodul und drücke die Taste, während gelauscht wird. Andere 433-MHz-Protokolle werden nicht unterstützt.",
+          "menu_options": {
+            "listen": "Erneut lauschen",
+            "manual": "Code eingeben"
+          }
+        },
+        "pick": {
+          "title": "Mehrere Signale empfangen",
+          "description": "Wähle deine Taste (Fernbedienung · Taste · Anzahl Frames). Das häufigste Signal ist meist das richtige.",
+          "data": {
+            "signal": "Signal"
+          }
+        },
+        "virtual": {
+          "title": "Virtuelle Fernbedienung",
+          "description": "Home Assistant verwendet einen eigenen Code, den du danach am Empfänger anlernst. ＋ erzeugt einen neuen Code.",
+          "data": {
+            "remote": "Virtuelle Fernbedienung",
+            "button": "Taste"
+          }
+        },
+        "manual": {
+          "title": "Code eingeben",
+          "data": {
+            "remote_id": "Fernbedienungs-ID (dezimal oder 0x…)",
+            "button": "Taste"
+          }
+        },
+        "details": {
+          "title": "Einstellungen",
+          "description": "Fernbedienung {remote}, Taste {button}. ON und OFF werden automatisch abgeleitet. Bereits verwendet von: {used_by}",
+          "data": {
+            "name": "Name",
+            "repeats": "Frames pro Befehl",
+            "transmitter": "Sender (leer: automatisch)",
+            "travel_up": "Dauer zum Öffnen",
+            "travel_down": "Dauer zum Schließen",
+            "invert": "OFF öffnet (vertauschte Verdrahtung)",
+            "mode_on": "Modus bei ON",
+            "mode_off": "Modus bei OFF",
+            "sensor_class": "Art des Melders",
+            "auto_off": "Zurück in Ruhe nach (0: auf OFF warten)"
+          }
+        },
+        "pair": {
+          "title": "Empfänger anlernen",
+          "description": "Versetze den Empfänger in den Lernmodus (Lerntaste, oder aus- und wieder einstecken — siehe Anleitung) und sende den Code innerhalb weniger Sekunden.",
+          "menu_options": {
+            "pair_send": "Anlerncode senden",
+            "test": "Überspringen"
+          }
+        },
+        "test": {
+          "title": "{name} testen",
+          "description": "Diese Schaltflächen steuern das Gerät wirklich. Prüfe, ob es reagiert, und speichere dann.",
+          "menu_options": {
+            "test_on": "ON senden",
+            "test_off": "OFF senden",
+            "save": "Funktioniert: speichern",
+            "pair": "Erneut anlernen",
+            "listen": "Erneut lauschen"
+          }
+        }
+      },
+      "progress": {
+        "listening": "Drücke jetzt die Taste deiner Fernbedienung (ON oder OFF), nahe am Funkmodul. Es wird 30 Sekunden gelauscht…"
+      },
+      "error": {
+        "required": "Erforderlich",
+        "invalid_remote_id": "Zahl von 0 bis 67108863",
+        "same_mode": "Wähle zwei verschiedene Modi"
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert",
+        "not_loaded": "Die Integration läuft nicht"
+      }
+    },
+    "remote": {
+      "entry_type": "Virtuelle Fernbedienung",
+      "initiate_flow": {
+        "user": "Virtuelle Fernbedienung hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Neue virtuelle Fernbedienung",
+          "description": "Lass die ID leer, um eine zu erzeugen. Gib eine alte ID ein, um sie wiederherzustellen.",
+          "data": {
+            "name": "Name",
+            "remote_id": "ID"
+          }
+        }
+      },
+      "error": {
+        "invalid_remote_id": "Zahl von 0 bis 67108863"
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "switch": "Steckdose / Schalter",
+        "light": "Lampe",
+        "dimmer": "Dimmbare Lampe",
+        "cover": "Rollladen",
+        "heater": "Heizkörper (Pilotdraht)",
+        "group": "Alle Geräte einer Fernbedienung (G-Taste)",
+        "remote": "Fernbedienung zum Auslösen von Automatisierungen",
+        "sensor": "Melder / Türkontakt"
+      }
+    },
+    "method": {
+      "options": {
+        "learn": "Fernbedienung drücken (empfohlen)",
+        "virtual": "Virtuelle Fernbedienung (Fernbedienung verloren)",
+        "manual": "Code eingeben"
+      }
+    },
+    "heater_mode": {
+      "options": {
+        "comfort": "Komfort",
+        "eco": "Eco",
+        "frost_protection": "Frostschutz",
+        "off": "Aus"
+      }
+    },
+    "sensor_class": {
+      "options": {
+        "motion": "Bewegung",
+        "door": "Tür",
+        "window": "Fenster",
+        "occupancy": "Anwesenheit / Türklingel"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "heating_mode": {
+        "name": "Heizmodus",
+        "state": {
+          "comfort": "Komfort",
+          "eco": "Eco",
+          "frost_protection": "Frostschutz",
+          "off": "Aus"
+        }
+      }
+    },
+    "button": {
+      "pair": {
+        "name": "Anlernen (sendet ON)"
+      },
+      "unpair": {
+        "name": "Ablernen (sendet OFF)"
+      }
+    },
+    "event": {
+      "remote": {
+        "name": "Taste",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button_1_on": "Taste 1 ON",
+              "button_2_on": "Taste 2 ON",
+              "button_3_on": "Taste 3 ON",
+              "button_4_on": "Taste 4 ON",
+              "button_5_on": "Taste 5 ON",
+              "button_6_on": "Taste 6 ON",
+              "button_7_on": "Taste 7 ON",
+              "button_8_on": "Taste 8 ON",
+              "button_9_on": "Taste 9 ON",
+              "button_10_on": "Taste 10 ON",
+              "button_11_on": "Taste 11 ON",
+              "button_12_on": "Taste 12 ON",
+              "button_13_on": "Taste 13 ON",
+              "button_14_on": "Taste 14 ON",
+              "button_15_on": "Taste 15 ON",
+              "button_16_on": "Taste 16 ON",
+              "group_on": "Alle ON",
+              "button_1_off": "Taste 1 OFF",
+              "button_2_off": "Taste 2 OFF",
+              "button_3_off": "Taste 3 OFF",
+              "button_4_off": "Taste 4 OFF",
+              "button_5_off": "Taste 5 OFF",
+              "button_6_off": "Taste 6 OFF",
+              "button_7_off": "Taste 7 OFF",
+              "button_8_off": "Taste 8 OFF",
+              "button_9_off": "Taste 9 OFF",
+              "button_10_off": "Taste 10 OFF",
+              "button_11_off": "Taste 11 OFF",
+              "button_12_off": "Taste 12 OFF",
+              "button_13_off": "Taste 13 OFF",
+              "button_14_off": "Taste 14 OFF",
+              "button_15_off": "Taste 15 OFF",
+              "button_16_off": "Taste 16 OFF",
+              "group_off": "Alle OFF",
+              "button_1_dim": "Taste 1 Dimmen",
+              "button_2_dim": "Taste 2 Dimmen",
+              "button_3_dim": "Taste 3 Dimmen",
+              "button_4_dim": "Taste 4 Dimmen",
+              "button_5_dim": "Taste 5 Dimmen",
+              "button_6_dim": "Taste 6 Dimmen",
+              "button_7_dim": "Taste 7 Dimmen",
+              "button_8_dim": "Taste 8 Dimmen",
+              "button_9_dim": "Taste 9 Dimmen",
+              "button_10_dim": "Taste 10 Dimmen",
+              "button_11_dim": "Taste 11 Dimmen",
+              "button_12_dim": "Taste 12 Dimmen",
+              "button_13_dim": "Taste 13 Dimmen",
+              "button_14_dim": "Taste 14 Dimmen",
+              "button_15_dim": "Taste 15 Dimmen",
+              "button_16_dim": "Taste 16 Dimmen",
+              "group_dim": "Alle Dimmen"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Befehl senden",
+      "description": "Sendet einen selbstlernenden Befehl.",
+      "fields": {
+        "remote_id": {
+          "name": "ID",
+          "description": "Dezimal oder 0x…"
+        },
+        "button": {
+          "name": "Taste",
+          "description": "1-16"
+        },
+        "command": {
+          "name": "Befehl",
+          "description": "on, off, dim"
+        },
+        "level": {
+          "name": "Stufe",
+          "description": "Für dim, in %"
+        },
+        "group": {
+          "name": "Gruppe",
+          "description": "Alle Tasten"
+        },
+        "repeats": {
+          "name": "Frames",
+          "description": "1-15"
+        }
+      }
+    },
+    "listen": {
+      "name": "Lauschen",
+      "description": "Gibt die empfangenen Signale zurück.",
+      "fields": {
+        "duration": {
+          "name": "Dauer",
+          "description": "Sekunden"
+        }
+      }
+    },
+    "export": {
+      "name": "Codes exportieren",
+      "description": "Gibt alle Geräte und IDs zurück, um eine Sicherung aufzubewahren."
+    }
+  },
+  "exceptions": {
+    "no_transmitter": {
+      "message": "Kein Funksender verfügbar"
+    },
+    "rate_limited": {
+      "message": "Zu viele Funkbefehle in einer Stunde"
+    },
+    "not_loaded": {
+      "message": "DiO 433 Revival ist nicht eingerichtet"
+    },
+    "invalid_remote_id": {
+      "message": "Ungültige Fernbedienungs-ID"
+    }
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rádios",
+        "description": "Escolha os rádios de 433 MHz a utilizar. Funciona com dispositivos de autoaprendizagem KAKU, Nexa e Chacon DiO.",
+        "data": {
+          "transmitters": "Emissores",
+          "receivers": "Recetores (necessários para aprender os comandos)"
+        }
+      },
+      "reconfigure": {
+        "title": "Rádios",
+        "description": "Escolha os rádios de 433 MHz a utilizar. Funciona com dispositivos de autoaprendizagem KAKU, Nexa e Chacon DiO.",
+        "data": {
+          "transmitters": "Emissores",
+          "receivers": "Recetores (necessários para aprender os comandos)"
+        }
+      }
+    },
+    "error": {
+      "required": "Obrigatório"
+    },
+    "abort": {
+      "no_transmitter": "Não foi encontrado nenhum rádio de 433,92 MHz. Adicione primeiro um dispositivo ESPHome com ir_rf_proxy.",
+      "reconfigure_successful": "Guardado",
+      "single_instance_allowed": "Já configurado"
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Dispositivo",
+      "initiate_flow": {
+        "user": "Adicionar um dispositivo",
+        "reconfigure": "Alterar"
+      },
+      "step": {
+        "user": {
+          "title": "Adicionar um dispositivo",
+          "data": {
+            "type": "Tipo de dispositivo",
+            "method": "Como obter o código"
+          }
+        },
+        "reconfigure": {
+          "title": "Alterar este dispositivo",
+          "menu_options": {
+            "details": "Alterar o nome e as definições",
+            "listen": "Voltar a aprender o botão do comando"
+          }
+        },
+        "heard": {
+          "title": "Nada recebido",
+          "description": "Não foi recebido nenhum sinal de autoaprendizagem. Verifique a pilha do comando, aproxime-se do rádio e prima o botão durante a escuta. Outros protocolos de 433 MHz não são suportados.",
+          "menu_options": {
+            "listen": "Escutar novamente",
+            "manual": "Introduzir o código"
+          }
+        },
+        "pick": {
+          "title": "Foram recebidos vários sinais",
+          "description": "Escolha o seu botão (comando · botão · número de tramas). O mais frequente é normalmente o correto.",
+          "data": {
+            "signal": "Sinal"
+          }
+        },
+        "virtual": {
+          "title": "Comando virtual",
+          "description": "O Home Assistant usará o seu próprio código, que depois ensinará ao recetor. ＋ cria um novo código.",
+          "data": {
+            "remote": "Comando virtual",
+            "button": "Botão"
+          }
+        },
+        "manual": {
+          "title": "Introduzir o código",
+          "data": {
+            "remote_id": "Identificador do comando (decimal ou 0x…)",
+            "button": "Botão"
+          }
+        },
+        "details": {
+          "title": "Definições",
+          "description": "Comando {remote}, botão {button}. ON e OFF são deduzidos automaticamente. Já utilizado por: {used_by}",
+          "data": {
+            "name": "Nome",
+            "repeats": "Tramas por comando",
+            "transmitter": "Emissor (vazio: automático)",
+            "travel_up": "Tempo de subida",
+            "travel_down": "Tempo de descida",
+            "invert": "OFF sobe (cablagem invertida)",
+            "mode_on": "Modo ativado com ON",
+            "mode_off": "Modo ativado com OFF",
+            "sensor_class": "Tipo de detetor",
+            "auto_off": "Voltar ao repouso após (0: aguardar OFF)"
+          }
+        },
+        "pair": {
+          "title": "Emparelhar o recetor",
+          "description": "Coloque o recetor em modo de aprendizagem (com o seu botão, ou desligando-o e voltando a ligá-lo à tomada — consulte o manual) e envie o código dentro de poucos segundos.",
+          "menu_options": {
+            "pair_send": "Enviar o código de emparelhamento",
+            "test": "Ignorar"
+          }
+        },
+        "test": {
+          "title": "Testar {name}",
+          "description": "Estes botões acionam mesmo o dispositivo. Verifique se reage e depois guarde.",
+          "menu_options": {
+            "test_on": "Enviar ON",
+            "test_off": "Enviar OFF",
+            "save": "Funciona: guardar",
+            "pair": "Emparelhar novamente",
+            "listen": "Escutar novamente"
+          }
+        }
+      },
+      "progress": {
+        "listening": "Prima agora o botão do seu comando (ON ou OFF), perto do rádio. A escutar durante 30 segundos…"
+      },
+      "error": {
+        "required": "Obrigatório",
+        "invalid_remote_id": "Número de 0 a 67108863",
+        "same_mode": "Escolha dois modos diferentes"
+      },
+      "abort": {
+        "reconfigure_successful": "Guardado",
+        "not_loaded": "A integração não está em execução"
+      }
+    },
+    "remote": {
+      "entry_type": "Comando virtual",
+      "initiate_flow": {
+        "user": "Adicionar um comando virtual"
+      },
+      "step": {
+        "user": {
+          "title": "Novo comando virtual",
+          "description": "Deixe o identificador vazio para gerar um. Introduza um antigo para o recuperar.",
+          "data": {
+            "name": "Nome",
+            "remote_id": "Identificador"
+          }
+        }
+      },
+      "error": {
+        "invalid_remote_id": "Número de 0 a 67108863"
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "switch": "Tomada / interruptor",
+        "light": "Lâmpada",
+        "dimmer": "Lâmpada regulável",
+        "cover": "Estore",
+        "heater": "Radiador (fio piloto)",
+        "group": "Todos os dispositivos de um comando (botão G)",
+        "remote": "Comando para acionar automatizações",
+        "sensor": "Detetor / contacto de porta"
+      }
+    },
+    "method": {
+      "options": {
+        "learn": "Premir o respetivo comando (recomendado)",
+        "virtual": "Comando virtual (comando perdido)",
+        "manual": "Introduzir o código"
+      }
+    },
+    "heater_mode": {
+      "options": {
+        "comfort": "Conforto",
+        "eco": "Eco",
+        "frost_protection": "Anticongelação",
+        "off": "Desligado"
+      }
+    },
+    "sensor_class": {
+      "options": {
+        "motion": "Movimento",
+        "door": "Porta",
+        "window": "Janela",
+        "occupancy": "Presença / campainha"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "heating_mode": {
+        "name": "Modo de aquecimento",
+        "state": {
+          "comfort": "Conforto",
+          "eco": "Eco",
+          "frost_protection": "Anticongelação",
+          "off": "Desligado"
+        }
+      }
+    },
+    "button": {
+      "pair": {
+        "name": "Emparelhar (envia ON)"
+      },
+      "unpair": {
+        "name": "Desemparelhar (envia OFF)"
+      }
+    },
+    "event": {
+      "remote": {
+        "name": "Botão",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button_1_on": "Botão 1 ON",
+              "button_2_on": "Botão 2 ON",
+              "button_3_on": "Botão 3 ON",
+              "button_4_on": "Botão 4 ON",
+              "button_5_on": "Botão 5 ON",
+              "button_6_on": "Botão 6 ON",
+              "button_7_on": "Botão 7 ON",
+              "button_8_on": "Botão 8 ON",
+              "button_9_on": "Botão 9 ON",
+              "button_10_on": "Botão 10 ON",
+              "button_11_on": "Botão 11 ON",
+              "button_12_on": "Botão 12 ON",
+              "button_13_on": "Botão 13 ON",
+              "button_14_on": "Botão 14 ON",
+              "button_15_on": "Botão 15 ON",
+              "button_16_on": "Botão 16 ON",
+              "group_on": "Grupo ON",
+              "button_1_off": "Botão 1 OFF",
+              "button_2_off": "Botão 2 OFF",
+              "button_3_off": "Botão 3 OFF",
+              "button_4_off": "Botão 4 OFF",
+              "button_5_off": "Botão 5 OFF",
+              "button_6_off": "Botão 6 OFF",
+              "button_7_off": "Botão 7 OFF",
+              "button_8_off": "Botão 8 OFF",
+              "button_9_off": "Botão 9 OFF",
+              "button_10_off": "Botão 10 OFF",
+              "button_11_off": "Botão 11 OFF",
+              "button_12_off": "Botão 12 OFF",
+              "button_13_off": "Botão 13 OFF",
+              "button_14_off": "Botão 14 OFF",
+              "button_15_off": "Botão 15 OFF",
+              "button_16_off": "Botão 16 OFF",
+              "group_off": "Grupo OFF",
+              "button_1_dim": "Botão 1 regulação",
+              "button_2_dim": "Botão 2 regulação",
+              "button_3_dim": "Botão 3 regulação",
+              "button_4_dim": "Botão 4 regulação",
+              "button_5_dim": "Botão 5 regulação",
+              "button_6_dim": "Botão 6 regulação",
+              "button_7_dim": "Botão 7 regulação",
+              "button_8_dim": "Botão 8 regulação",
+              "button_9_dim": "Botão 9 regulação",
+              "button_10_dim": "Botão 10 regulação",
+              "button_11_dim": "Botão 11 regulação",
+              "button_12_dim": "Botão 12 regulação",
+              "button_13_dim": "Botão 13 regulação",
+              "button_14_dim": "Botão 14 regulação",
+              "button_15_dim": "Botão 15 regulação",
+              "button_16_dim": "Botão 16 regulação",
+              "group_dim": "Grupo regulação"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Enviar um comando",
+      "description": "Envia um comando de autoaprendizagem.",
+      "fields": {
+        "remote_id": {
+          "name": "Identificador",
+          "description": "Decimal ou 0x…"
+        },
+        "button": {
+          "name": "Botão",
+          "description": "1-16"
+        },
+        "command": {
+          "name": "Comando",
+          "description": "on, off, dim"
+        },
+        "level": {
+          "name": "Nível",
+          "description": "Para dim, em %"
+        },
+        "group": {
+          "name": "Grupo",
+          "description": "Todos os botões"
+        },
+        "repeats": {
+          "name": "Tramas",
+          "description": "1-15"
+        }
+      }
+    },
+    "listen": {
+      "name": "Escutar",
+      "description": "Devolve os sinais recebidos.",
+      "fields": {
+        "duration": {
+          "name": "Duração",
+          "description": "Segundos"
+        }
+      }
+    },
+    "export": {
+      "name": "Exportar códigos",
+      "description": "Devolve todos os dispositivos e identificadores, para guardar uma cópia."
+    }
+  },
+  "exceptions": {
+    "no_transmitter": {
+      "message": "Nenhum emissor de rádio disponível"
+    },
+    "rate_limited": {
+      "message": "Demasiados comandos de rádio numa hora"
+    },
+    "not_loaded": {
+      "message": "O DiO 433 Revival não está configurado"
+    },
+    "invalid_remote_id": {
+      "message": "Identificador de comando inválido"
+    }
+  }
+}
