@@ -1,0 +1,33 @@
+{
+  "services": {
+    "send": {
+      "service": "mdi:radio-tower"
+    },
+    "listen": {
+      "service": "mdi:ear-hearing"
+    },
+    "export": {
+      "service": "mdi:export"
+    }
+  },
+  "entity": {
+    "button": {
+      "pair": {
+        "default": "mdi:link-variant"
+      },
+      "unpair": {
+        "default": "mdi:link-variant-off"
+      }
+    },
+    "select": {
+      "heating_mode": {
+        "default": "mdi:radiator"
+      }
+    },
+    "event": {
+      "remote": {
+        "default": "mdi:remote"
+      }
+    }
+  }
+}

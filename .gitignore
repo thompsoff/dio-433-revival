@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+secrets.yaml
+*.local.*
+captures/
+.esphome/

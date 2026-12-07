@@ -1,0 +1,21 @@
+{
+  "domain": "dio_433_revival",
+  "name": "DiO 433 Revival",
+  "after_dependencies": [
+    "esphome"
+  ],
+  "codeowners": [
+    "@thompsoff"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "radio_frequency"
+  ],
+  "documentation": "https://github.com/thompsoff/dio-433-revival",
+  "integration_type": "hub",
+  "iot_class": "assumed_state",
+  "issue_tracker": "https://github.com/thompsoff/dio-433-revival/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

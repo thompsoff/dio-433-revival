@@ -1,0 +1,331 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radios",
+        "description": "Choisissez les radios 433 MHz à utiliser. Fonctionne avec les appareils auto-apprenants KAKU, Nexa et Chacon DiO.",
+        "data": {
+          "transmitters": "Émetteurs",
+          "receivers": "Récepteurs (nécessaires pour apprendre les télécommandes)"
+        }
+      },
+      "reconfigure": {
+        "title": "Radios",
+        "description": "Choisissez les radios 433 MHz à utiliser. Fonctionne avec les appareils auto-apprenants KAKU, Nexa et Chacon DiO.",
+        "data": {
+          "transmitters": "Émetteurs",
+          "receivers": "Récepteurs (nécessaires pour apprendre les télécommandes)"
+        }
+      }
+    },
+    "error": {
+      "required": "Obligatoire"
+    },
+    "abort": {
+      "no_transmitter": "Aucune radio 433,92 MHz trouvée. Ajoutez d'abord un appareil ESPHome avec ir_rf_proxy.",
+      "reconfigure_successful": "Enregistré",
+      "single_instance_allowed": "Déjà configuré"
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Appareil",
+      "initiate_flow": {
+        "user": "Ajouter un appareil",
+        "reconfigure": "Modifier"
+      },
+      "step": {
+        "user": {
+          "title": "Ajouter un appareil",
+          "data": {
+            "type": "Type d'appareil",
+            "method": "Comment trouver son code"
+          }
+        },
+        "reconfigure": {
+          "title": "Modifier cet appareil",
+          "menu_options": {
+            "details": "Modifier le nom et les réglages",
+            "listen": "Réapprendre le bouton de la télécommande"
+          }
+        },
+        "heard": {
+          "title": "Aucun signal reçu",
+          "description": "Aucun signal auto-apprenant n'a été entendu. Vérifiez la pile de la télécommande, rapprochez-vous de la radio et appuyez pendant l'écoute. Les autres protocoles 433 MHz ne sont pas pris en charge.",
+          "menu_options": {
+            "listen": "Réécouter",
+            "manual": "Saisir le code"
+          }
+        },
+        "pick": {
+          "title": "Plusieurs signaux entendus",
+          "description": "Choisissez votre bouton (télécommande · bouton · nombre de trames). Le plus fréquent est généralement le bon.",
+          "data": {
+            "signal": "Signal"
+          }
+        },
+        "virtual": {
+          "title": "Télécommande virtuelle",
+          "description": "Home Assistant utilisera son propre code, que vous apprendrez ensuite au récepteur. ＋ crée un nouveau code.",
+          "data": {
+            "remote": "Télécommande virtuelle",
+            "button": "Bouton"
+          }
+        },
+        "manual": {
+          "title": "Saisir le code",
+          "data": {
+            "remote_id": "Identifiant de télécommande (décimal ou 0x…)",
+            "button": "Bouton"
+          }
+        },
+        "details": {
+          "title": "Réglages",
+          "description": "Télécommande {remote}, bouton {button}. ON et OFF sont déduits automatiquement. Déjà utilisé par : {used_by}",
+          "data": {
+            "name": "Nom",
+            "repeats": "Trames par commande",
+            "transmitter": "Émetteur (vide : automatique)",
+            "travel_up": "Durée de montée",
+            "travel_down": "Durée de descente",
+            "invert": "OFF fait monter (sens inversé)",
+            "mode_on": "Mode obtenu avec ON",
+            "mode_off": "Mode obtenu avec OFF",
+            "sensor_class": "Genre de détecteur",
+            "auto_off": "Retour au repos après (0 : attendre OFF)"
+          }
+        },
+        "pair": {
+          "title": "Appairer le récepteur",
+          "description": "Mettez le récepteur en mode apprentissage (son bouton d'apprentissage, ou débrancher puis rebrancher selon sa notice), puis envoyez le code dans les secondes qui suivent.",
+          "menu_options": {
+            "pair_send": "Envoyer le code d'appairage",
+            "test": "Passer"
+          }
+        },
+        "test": {
+          "title": "Tester {name}",
+          "description": "Ces boutons actionnent réellement l'appareil. Vérifiez qu'il réagit, puis enregistrez.",
+          "menu_options": {
+            "test_on": "Envoyer ON",
+            "test_off": "Envoyer OFF",
+            "save": "Ça marche : enregistrer",
+            "pair": "Recommencer l'appairage",
+            "listen": "Réécouter"
+          }
+        }
+      },
+      "progress": {
+        "listening": "Appuyez maintenant sur le bouton de votre télécommande (ON ou OFF), près de la radio. Écoute pendant 30 secondes…"
+      },
+      "error": {
+        "required": "Obligatoire",
+        "invalid_remote_id": "Nombre de 0 à 67108863",
+        "same_mode": "Choisissez deux modes différents"
+      },
+      "abort": {
+        "reconfigure_successful": "Enregistré",
+        "not_loaded": "L'intégration n'est pas démarrée"
+      }
+    },
+    "remote": {
+      "entry_type": "Télécommande virtuelle",
+      "initiate_flow": {
+        "user": "Ajouter une télécommande virtuelle"
+      },
+      "step": {
+        "user": {
+          "title": "Nouvelle télécommande virtuelle",
+          "description": "Laissez l'identifiant vide pour en générer un. Saisissez un ancien identifiant pour le restaurer.",
+          "data": {
+            "name": "Nom",
+            "remote_id": "Identifiant"
+          }
+        }
+      },
+      "error": {
+        "invalid_remote_id": "Nombre de 0 à 67108863"
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "switch": "Prise / interrupteur",
+        "light": "Lampe",
+        "dimmer": "Lampe à variateur",
+        "cover": "Volet roulant",
+        "heater": "Radiateur (fil pilote)",
+        "group": "Tous les appareils d'une télécommande (bouton G)",
+        "remote": "Télécommande pour déclencher des automatisations",
+        "sensor": "Détecteur / contact d'ouverture"
+      }
+    },
+    "method": {
+      "options": {
+        "learn": "Appuyer sur sa télécommande (recommandé)",
+        "virtual": "Télécommande virtuelle (télécommande perdue)",
+        "manual": "Saisir le code"
+      }
+    },
+    "heater_mode": {
+      "options": {
+        "comfort": "Confort",
+        "eco": "Éco",
+        "frost_protection": "Hors-gel",
+        "off": "Arrêt"
+      }
+    },
+    "sensor_class": {
+      "options": {
+        "motion": "Mouvement",
+        "door": "Porte",
+        "window": "Fenêtre",
+        "occupancy": "Présence / sonnette"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "heating_mode": {
+        "name": "Mode de chauffage",
+        "state": {
+          "comfort": "Confort",
+          "eco": "Éco",
+          "frost_protection": "Hors-gel",
+          "off": "Arrêt"
+        }
+      }
+    },
+    "button": {
+      "pair": {
+        "name": "Appairer (envoie ON)"
+      },
+      "unpair": {
+        "name": "Désappairer (envoie OFF)"
+      }
+    },
+    "event": {
+      "remote": {
+        "name": "Bouton",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button_1_on": "Bouton 1 ON",
+              "button_2_on": "Bouton 2 ON",
+              "button_3_on": "Bouton 3 ON",
+              "button_4_on": "Bouton 4 ON",
+              "button_5_on": "Bouton 5 ON",
+              "button_6_on": "Bouton 6 ON",
+              "button_7_on": "Bouton 7 ON",
+              "button_8_on": "Bouton 8 ON",
+              "button_9_on": "Bouton 9 ON",
+              "button_10_on": "Bouton 10 ON",
+              "button_11_on": "Bouton 11 ON",
+              "button_12_on": "Bouton 12 ON",
+              "button_13_on": "Bouton 13 ON",
+              "button_14_on": "Bouton 14 ON",
+              "button_15_on": "Bouton 15 ON",
+              "button_16_on": "Bouton 16 ON",
+              "group_on": "Groupe ON",
+              "button_1_off": "Bouton 1 OFF",
+              "button_2_off": "Bouton 2 OFF",
+              "button_3_off": "Bouton 3 OFF",
+              "button_4_off": "Bouton 4 OFF",
+              "button_5_off": "Bouton 5 OFF",
+              "button_6_off": "Bouton 6 OFF",
+              "button_7_off": "Bouton 7 OFF",
+              "button_8_off": "Bouton 8 OFF",
+              "button_9_off": "Bouton 9 OFF",
+              "button_10_off": "Bouton 10 OFF",
+              "button_11_off": "Bouton 11 OFF",
+              "button_12_off": "Bouton 12 OFF",
+              "button_13_off": "Bouton 13 OFF",
+              "button_14_off": "Bouton 14 OFF",
+              "button_15_off": "Bouton 15 OFF",
+              "button_16_off": "Bouton 16 OFF",
+              "group_off": "Groupe OFF",
+              "button_1_dim": "Bouton 1 variation",
+              "button_2_dim": "Bouton 2 variation",
+              "button_3_dim": "Bouton 3 variation",
+              "button_4_dim": "Bouton 4 variation",
+              "button_5_dim": "Bouton 5 variation",
+              "button_6_dim": "Bouton 6 variation",
+              "button_7_dim": "Bouton 7 variation",
+              "button_8_dim": "Bouton 8 variation",
+              "button_9_dim": "Bouton 9 variation",
+              "button_10_dim": "Bouton 10 variation",
+              "button_11_dim": "Bouton 11 variation",
+              "button_12_dim": "Bouton 12 variation",
+              "button_13_dim": "Bouton 13 variation",
+              "button_14_dim": "Bouton 14 variation",
+              "button_15_dim": "Bouton 15 variation",
+              "button_16_dim": "Bouton 16 variation",
+              "group_dim": "Groupe variation"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Envoyer une commande",
+      "description": "Émet une commande auto-apprenante.",
+      "fields": {
+        "remote_id": {
+          "name": "Identifiant",
+          "description": "Décimal ou 0x…"
+        },
+        "button": {
+          "name": "Bouton",
+          "description": "1-16"
+        },
+        "command": {
+          "name": "Commande",
+          "description": "on, off, dim"
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Pour dim, en %"
+        },
+        "group": {
+          "name": "Groupe",
+          "description": "Tous les boutons"
+        },
+        "repeats": {
+          "name": "Trames",
+          "description": "1-15"
+        }
+      }
+    },
+    "listen": {
+      "name": "Écouter",
+      "description": "Renvoie les signaux entendus.",
+      "fields": {
+        "duration": {
+          "name": "Durée",
+          "description": "Secondes"
+        }
+      }
+    },
+    "export": {
+      "name": "Exporter les codes",
+      "description": "Renvoie tous les appareils et identifiants, pour les sauvegarder."
+    }
+  },
+  "exceptions": {
+    "no_transmitter": {
+      "message": "Aucun émetteur radio disponible"
+    },
+    "rate_limited": {
+      "message": "Trop de commandes radio en une heure"
+    },
+    "not_loaded": {
+      "message": "DiO 433 Revival n'est pas configuré"
+    },
+    "invalid_remote_id": {
+      "message": "Identifiant de télécommande invalide"
+    }
+  }
+}

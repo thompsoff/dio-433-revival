@@ -1,0 +1,331 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radios",
+        "description": "Choose the 433 MHz radios to use. Works with KAKU, Nexa and Chacon DiO self-learning devices.",
+        "data": {
+          "transmitters": "Transmitters",
+          "receivers": "Receivers (needed to learn remotes)"
+        }
+      },
+      "reconfigure": {
+        "title": "Radios",
+        "description": "Choose the 433 MHz radios to use. Works with KAKU, Nexa and Chacon DiO self-learning devices.",
+        "data": {
+          "transmitters": "Transmitters",
+          "receivers": "Receivers (needed to learn remotes)"
+        }
+      }
+    },
+    "error": {
+      "required": "Required"
+    },
+    "abort": {
+      "no_transmitter": "No 433.92 MHz radio found. Add an ESPHome device with ir_rf_proxy first.",
+      "reconfigure_successful": "Saved",
+      "single_instance_allowed": "Already configured"
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Device",
+      "initiate_flow": {
+        "user": "Add a device",
+        "reconfigure": "Change"
+      },
+      "step": {
+        "user": {
+          "title": "Add a device",
+          "data": {
+            "type": "Device type",
+            "method": "How to find its code"
+          }
+        },
+        "reconfigure": {
+          "title": "Change this device",
+          "menu_options": {
+            "details": "Change name and settings",
+            "listen": "Learn the remote button again"
+          }
+        },
+        "heard": {
+          "title": "Nothing received",
+          "description": "No self-learning signal was heard. Check the remote battery, move closer to the radio, and press the button during the listening step. Other 433 MHz protocols are not supported.",
+          "menu_options": {
+            "listen": "Listen again",
+            "manual": "Type the code"
+          }
+        },
+        "pick": {
+          "title": "Several signals heard",
+          "description": "Pick your button (remote · button · number of frames). The most frequent is usually the right one.",
+          "data": {
+            "signal": "Signal"
+          }
+        },
+        "virtual": {
+          "title": "Virtual remote",
+          "description": "Home Assistant will use its own code. You will then teach it to the receiver. ＋ creates a new code.",
+          "data": {
+            "remote": "Virtual remote",
+            "button": "Button"
+          }
+        },
+        "manual": {
+          "title": "Type the code",
+          "data": {
+            "remote_id": "Remote id (decimal or 0x…)",
+            "button": "Button"
+          }
+        },
+        "details": {
+          "title": "Settings",
+          "description": "Remote {remote}, button {button}. ON and OFF are deduced automatically. Already used by: {used_by}",
+          "data": {
+            "name": "Name",
+            "repeats": "Frames per command",
+            "transmitter": "Transmitter (empty: automatic)",
+            "travel_up": "Time to open",
+            "travel_down": "Time to close",
+            "invert": "OFF opens (reversed wiring)",
+            "mode_on": "Mode set by ON",
+            "mode_off": "Mode set by OFF",
+            "sensor_class": "Detector kind",
+            "auto_off": "Return to idle after (0: wait for OFF)"
+          }
+        },
+        "pair": {
+          "title": "Pair the receiver",
+          "description": "Put the receiver in learning mode (its learn button, or unplug and plug it back — see its manual), then send the code within a few seconds.",
+          "menu_options": {
+            "pair_send": "Send the pairing code",
+            "test": "Skip"
+          }
+        },
+        "test": {
+          "title": "Test {name}",
+          "description": "These buttons really operate the device. Check that it reacts, then save.",
+          "menu_options": {
+            "test_on": "Send ON",
+            "test_off": "Send OFF",
+            "save": "It works: save",
+            "pair": "Pair again",
+            "listen": "Listen again"
+          }
+        }
+      },
+      "progress": {
+        "listening": "Press the button of your remote now (ON or OFF), close to the radio. Listening for 30 seconds…"
+      },
+      "error": {
+        "required": "Required",
+        "invalid_remote_id": "Number from 0 to 67108863",
+        "same_mode": "Choose two different modes"
+      },
+      "abort": {
+        "reconfigure_successful": "Saved",
+        "not_loaded": "The integration is not running"
+      }
+    },
+    "remote": {
+      "entry_type": "Virtual remote",
+      "initiate_flow": {
+        "user": "Add a virtual remote"
+      },
+      "step": {
+        "user": {
+          "title": "New virtual remote",
+          "description": "Leave the id empty to generate one. Type an old id to restore it.",
+          "data": {
+            "name": "Name",
+            "remote_id": "Remote id"
+          }
+        }
+      },
+      "error": {
+        "invalid_remote_id": "Number from 0 to 67108863"
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "switch": "Plug / switch",
+        "light": "Light",
+        "dimmer": "Dimmable light",
+        "cover": "Roller shutter",
+        "heater": "Heater (pilot wire)",
+        "group": "All devices of a remote (G button)",
+        "remote": "Remote used to trigger automations",
+        "sensor": "Detector / door contact"
+      }
+    },
+    "method": {
+      "options": {
+        "learn": "Press its remote (recommended)",
+        "virtual": "Virtual remote (lost remote)",
+        "manual": "Type the code"
+      }
+    },
+    "heater_mode": {
+      "options": {
+        "comfort": "Comfort",
+        "eco": "Eco",
+        "frost_protection": "Frost protection",
+        "off": "Off"
+      }
+    },
+    "sensor_class": {
+      "options": {
+        "motion": "Motion",
+        "door": "Door",
+        "window": "Window",
+        "occupancy": "Presence / doorbell"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "heating_mode": {
+        "name": "Heating mode",
+        "state": {
+          "comfort": "Comfort",
+          "eco": "Eco",
+          "frost_protection": "Frost protection",
+          "off": "Off"
+        }
+      }
+    },
+    "button": {
+      "pair": {
+        "name": "Pair (send ON)"
+      },
+      "unpair": {
+        "name": "Unpair (send OFF)"
+      }
+    },
+    "event": {
+      "remote": {
+        "name": "Button",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "button_1_on": "Button 1 ON",
+              "button_2_on": "Button 2 ON",
+              "button_3_on": "Button 3 ON",
+              "button_4_on": "Button 4 ON",
+              "button_5_on": "Button 5 ON",
+              "button_6_on": "Button 6 ON",
+              "button_7_on": "Button 7 ON",
+              "button_8_on": "Button 8 ON",
+              "button_9_on": "Button 9 ON",
+              "button_10_on": "Button 10 ON",
+              "button_11_on": "Button 11 ON",
+              "button_12_on": "Button 12 ON",
+              "button_13_on": "Button 13 ON",
+              "button_14_on": "Button 14 ON",
+              "button_15_on": "Button 15 ON",
+              "button_16_on": "Button 16 ON",
+              "group_on": "All ON",
+              "button_1_off": "Button 1 OFF",
+              "button_2_off": "Button 2 OFF",
+              "button_3_off": "Button 3 OFF",
+              "button_4_off": "Button 4 OFF",
+              "button_5_off": "Button 5 OFF",
+              "button_6_off": "Button 6 OFF",
+              "button_7_off": "Button 7 OFF",
+              "button_8_off": "Button 8 OFF",
+              "button_9_off": "Button 9 OFF",
+              "button_10_off": "Button 10 OFF",
+              "button_11_off": "Button 11 OFF",
+              "button_12_off": "Button 12 OFF",
+              "button_13_off": "Button 13 OFF",
+              "button_14_off": "Button 14 OFF",
+              "button_15_off": "Button 15 OFF",
+              "button_16_off": "Button 16 OFF",
+              "group_off": "All OFF",
+              "button_1_dim": "Button 1 dim",
+              "button_2_dim": "Button 2 dim",
+              "button_3_dim": "Button 3 dim",
+              "button_4_dim": "Button 4 dim",
+              "button_5_dim": "Button 5 dim",
+              "button_6_dim": "Button 6 dim",
+              "button_7_dim": "Button 7 dim",
+              "button_8_dim": "Button 8 dim",
+              "button_9_dim": "Button 9 dim",
+              "button_10_dim": "Button 10 dim",
+              "button_11_dim": "Button 11 dim",
+              "button_12_dim": "Button 12 dim",
+              "button_13_dim": "Button 13 dim",
+              "button_14_dim": "Button 14 dim",
+              "button_15_dim": "Button 15 dim",
+              "button_16_dim": "Button 16 dim",
+              "group_dim": "All dim"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send a command",
+      "description": "Sends a self-learning command.",
+      "fields": {
+        "remote_id": {
+          "name": "Remote id",
+          "description": "Decimal or 0x…"
+        },
+        "button": {
+          "name": "Button",
+          "description": "1-16"
+        },
+        "command": {
+          "name": "Command",
+          "description": "on, off, dim"
+        },
+        "level": {
+          "name": "Level",
+          "description": "For dim, in %"
+        },
+        "group": {
+          "name": "Group",
+          "description": "All buttons"
+        },
+        "repeats": {
+          "name": "Frames",
+          "description": "1-15"
+        }
+      }
+    },
+    "listen": {
+      "name": "Listen",
+      "description": "Returns the signals heard.",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds"
+        }
+      }
+    },
+    "export": {
+      "name": "Export codes",
+      "description": "Returns all devices and remote ids, to keep a backup."
+    }
+  },
+  "exceptions": {
+    "no_transmitter": {
+      "message": "No radio transmitter is available"
+    },
+    "rate_limited": {
+      "message": "Too many radio commands in one hour"
+    },
+    "not_loaded": {
+      "message": "DiO 433 Revival is not set up"
+    },
+    "invalid_remote_id": {
+      "message": "Invalid remote id"
+    }
+  }
+}

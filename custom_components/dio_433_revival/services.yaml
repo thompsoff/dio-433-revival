@@ -1,0 +1,43 @@
+send:
+  fields:
+    remote_id:
+      required: true
+      selector:
+        text:
+    button:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 16
+    command:
+      required: true
+      selector:
+        select:
+          options: ["on", "off", "dim"]
+    level:
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    group:
+      default: false
+      selector:
+        boolean:
+    repeats:
+      default: 6
+      selector:
+        number:
+          min: 1
+          max: 15
+listen:
+  fields:
+    duration:
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: s
+export:
