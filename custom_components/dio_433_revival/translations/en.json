@@ -109,7 +109,7 @@
           "menu_options": {
             "test_on": "Send ON",
             "test_off": "Send OFF",
-            "save": "It works: save",
+            "save": "Save",
             "pair": "Pair again",
             "listen": "Listen again"
           }

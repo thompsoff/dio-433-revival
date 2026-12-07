@@ -115,7 +115,7 @@ TEXTS = {
     ),
     "Send ON": ("ON verzenden", "ON senden", "Enviar ON", "Invia ON", "Enviar ON"),
     "Send OFF": ("OFF verzenden", "OFF senden", "Enviar OFF", "Invia OFF", "Enviar OFF"),
-    "It works: save": ("Het werkt: opslaan", "Funktioniert: speichern", "Funciona: guardar", "Funziona: salva", "Funciona: guardar"),
+    "Save": ("Opslaan", "Speichern", "Guardar", "Salva", "Guardar"),
     "Pair again": ("Opnieuw koppelen", "Erneut anlernen", "Volver a emparejar", "Associa di nuovo", "Emparelhar novamente"),
     "dim": ("dimmen", "Dimmen", "regulación", "regolazione", "regulação"),
     "All": ("Alle", "Alle", "Grupo", "Gruppo", "Grupo"),

@@ -109,7 +109,7 @@
           "menu_options": {
             "test_on": "ON verzenden",
             "test_off": "OFF verzenden",
-            "save": "Het werkt: opslaan",
+            "save": "Opslaan",
             "pair": "Opnieuw koppelen",
             "listen": "Opnieuw luisteren"
           }

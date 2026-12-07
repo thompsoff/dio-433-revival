@@ -109,7 +109,7 @@
           "menu_options": {
             "test_on": "Enviar ON",
             "test_off": "Enviar OFF",
-            "save": "Funciona: guardar",
+            "save": "Guardar",
             "pair": "Emparelhar novamente",
             "listen": "Escutar novamente"
           }

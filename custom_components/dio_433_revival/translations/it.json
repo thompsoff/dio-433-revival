@@ -109,7 +109,7 @@
           "menu_options": {
             "test_on": "Invia ON",
             "test_off": "Invia OFF",
-            "save": "Funziona: salva",
+            "save": "Salva",
             "pair": "Associa di nuovo",
             "listen": "Ascolta di nuovo"
           }

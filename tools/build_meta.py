@@ -127,7 +127,7 @@ def texts(language: str) -> dict:
             "menu_options": {
                 "test_on": t("Send ON", "Envoyer ON"),
                 "test_off": t("Send OFF", "Envoyer OFF"),
-                "save": t("It works: save", "Ça marche : enregistrer"),
+                "save": t("Save", "Sauvegarder"),
                 "pair": t("Pair again", "Recommencer l'appairage"),
                 "listen": t("Listen again", "Réécouter"),
             },
